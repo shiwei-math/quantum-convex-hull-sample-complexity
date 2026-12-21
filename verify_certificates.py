@@ -36,6 +36,9 @@ def ast_purity_check():
     for node in ast.walk(tree):
         if isinstance(node, ast.Constant):
             assert type(node.value) in (str, int, bool, type(None))
+        assert not isinstance(node, (ast.Div, ast.MatMult))
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+            assert node.func.id not in {"float", "complex", "eval", "exec"}
 
 
 # --- Outward-rounded rational intervals for noncommuting log checks ---
@@ -82,7 +85,7 @@ def box(x):
     return x if isinstance(x, Box) else Box(x)
 
 
-def tight_zero(x):
+def check_zero_enclosure(x):
     t = box(x)
     assert t.a <= 0 <= t.b and t.b - t.a < F(1, 1 << 60)
 
@@ -144,7 +147,7 @@ def mscale(a, c):
 
 
 def mmul(a, b):
-    return mat(len(a), lambda i, j: sum(x * row[j] for x, row in zip(a[i], b)))
+    return mat(len(a), lambda i, j: sum(x * row[j] for x, row in zip(a[i], b, strict=True)))
 
 
 def mtr(a):
@@ -172,7 +175,7 @@ def deriv_at_zero(nodes, i):
 
 
 def poly_moment(law, powers):
-    return sum(w * prod(x ** p for x, p in zip(atom, powers)) for atom, w in law.items())
+    return sum(w * prod(x ** p for x, p in zip(atom, powers, strict=True)) for atom, w in law.items())
 
 
 def check_cone_and_reserve(h, mutate):
@@ -190,7 +193,7 @@ def check_cone_and_reserve(h, mutate):
     for i, t in enumerate(radial):
         rw = lagrange(radial, i, 1) - int(i == 0) - deriv_at_zero(radial, i)
         nu[t, 0, 0] -= rw
-        for r, w in zip(angles, ang_w):
+        for r, w in zip(angles, ang_w, strict=True):
             for a, b in signs:
                 nu[t, t * r * F(3 * a, 5), t * r * F(4 * b, 5)] += F(rw * w, 4)
     assert all(abs(x) + abs(z) <= t for t, x, z in nu)
@@ -226,7 +229,9 @@ def check_cone_and_reserve(h, mutate):
     for j in range(h + 2):
         val = sum(w * q ** j for q, w in kernel.items())
         assert (val == 0) if j <= h else (val > 0)
-    count, eta, lam = h + 3, F(1, 7), F(1, 10 ** 13)
+    count, eta, lam = h + 3, F(1, 20), F(1, 10 ** 13)
+    assert lam * max(k[0] for k in plus) <= eta
+    assert lam * max(k[0] for k in minus) <= eta
 
     def signed_kernel(power, coeff):
         return sum(w * (1 + coeff * q) ** power for q, w in kernel.items())
@@ -251,7 +256,7 @@ def check_metric_and_pgm():
     labels = (0, 1)
 
     def weighted(p, r):
-        return tuple(x * y for x, y in zip(p, r))
+        return tuple(x * y for x, y in zip(p, r, strict=True))
 
     def bit_rows(b):
         return b, tuple(1 - t for t in b)
@@ -304,7 +309,7 @@ def check_metric_and_pgm():
     ones = ((F(1), F(1)),)
     for start in (1, 2, 4):
         risk, charge = Box(0), Box(0)
-        for z, b in zip(z_laws, effects):
+        for z, b in zip(z_laws, effects, strict=True):
             pz = sum(weighted(p_prior, z))
             q = tuple(F(x, pz) for x in weighted(p_prior, z))
             assert q[0] != q[1] and sum(q) == 1
@@ -317,13 +322,13 @@ def check_metric_and_pgm():
                     [integral_val(j, (F(1, 2), 0), i), integral_val(j, (0, F(1, 2)), i)]
                     for i in labels
                 ]
-                tight_zero(p_prior[0] * paths[0][1] - p_prior[1] * paths[1][0])
+                check_zero_enclosure(p_prior[0] * paths[0][1] - p_prior[1] * paths[1][0])
                 total_p, total_q = Box(0), Box(0)
                 for i in labels:
-                    tight_zero(sum(paths[i]) - 1)
+                    check_zero_enclosure(sum(paths[i]) - 1)
                     assert all(v.a > 0 for v in paths[i])
                     pred = sum(weighted(b, paths[i]))
-                    tight_zero(pred - integral_val(j, weighted(p_prior, b), i))
+                    check_zero_enclosure(pred - integral_val(j, weighted(p_prior, b), i))
                     predicted[i] += pred * F(1, start)
                     ix = {p_prior: Box(0), q: Box(0)}
                     for row in rows:
@@ -341,7 +346,7 @@ def check_metric_and_pgm():
                 db = rel_ent(j, q, rows)
                 d0 = rel_ent(j, q, ones)
                 d1 = rel_ent(j + 1, q, ones)
-                tight_zero(total_p - total_q - db + d0)
+                check_zero_enclosure(total_p - total_q - db + d0)
                 assert (db - d0).a > 0 and (d1 - db).a > 0 and (kl - d1).a > 0
                 inc = count_info(j + 1, q, b) - count_info(j, q, b)
                 assert (inc - total_q).a > 0 and total_q.a > 0
@@ -403,6 +408,17 @@ def check_metric_and_pgm():
         z_op = t_p(delta)
         assert cov == mtr(mmul(rho, mmul(z_op, z_op))) - mtr(mmul(rho, z_op)) ** 2
         assert 0 <= cov <= F(q_val, min(spec))
+
+        def perm(x):
+            return 4 * (x // 4) + 2 * (x % 2) + (x // 2) % 2
+
+        u13 = mat(8, lambda i, j: u12[perm(i)][perm(j)])
+        avg = mscale(madd(u12, u13, u23), F(1, 3))
+
+        def var(y):
+            return mtr(mmul(joint, mmul(y, y))) - q_val ** 2
+
+        assert 3 * var(avg) == var(u12) + 2 * cov
 
 
 # --- 3. Truncated sphere Beta law, Schmidt inversion & fermionic spin twirl ---
@@ -533,8 +549,8 @@ def check_smoothing_channels():
         assert g_dist[0] >= F(1, 2)
         for side_vals in (first, second):
             to_dist(side_vals)
-            comp = to_dist(tuple(x * y for x, y in zip(geom, side_vals)))
-            assert all(v <= 4 * w for v, w in zip(comp, g_dist))
+            comp = to_dist(tuple(x * y for x, y in zip(geom, side_vals, strict=True)))
+            assert all(v <= 4 * w for v, w in zip(comp, g_dist, strict=True))
 
 
 # --- 4. Stabilizer Lagrangians, Beta/Weyl half-spin identity & Majorana characters ---
@@ -587,6 +603,7 @@ def check_orbits():
         ]
         assert len(set(chars)) == size
         assert all(sum(c) == 0 for c in chars[1:])
+        assert all(sum(x * y for x, y in zip(a, b, strict=True)) == 0 for a, b in combinations(chars, 2))
 
 
 # --- 5. Swap filter moments, tight frame objective, Bargmann C_N/C_N^2 ---
@@ -628,9 +645,27 @@ def check_filter_frame_and_boson():
 
         for j in range(1, 24):
             assert j * coeff(j) == b * coeff(j - 1) + a * coeff(j - 2)
-    for n_cut in (2, 4, 8, 16):
-        # ||C_N||^2 = N-1, ||C_N^2||^2 = (N-1)(N-2) <= (N-1)^2 < N^2,
-        # whereas untruncated (a^dagger)^2 |N-1> has squared norm N(N+1) > N^2.
+
+    # Direct formal d/da and d/db differentiation on ordinary power-series coefficients.
+    def coeff_poly(j):
+        if j < 0:
+            return {}
+        return {
+            (r, j - 2 * r): F(1, (2 ** r) * factorial(r) * factorial(j - 2 * r))
+            for r in range(j // 2 + 1)
+        }
+
+    for j in range(64):
+        c_poly = coeff_poly(j)
+        da = {(r - 1, q): r * v for (r, q), v in c_poly.items() if r}
+        db = {(r, q - 1): q * v for (r, q), v in c_poly.items() if q}
+        assert da == {key: F(v, 2) for key, v in coeff_poly(j - 2).items()}
+        assert db == coeff_poly(j - 1)
+
+    for n_cut in range(1, 65):
+        weights = [j + 1 for j in range(n_cut - 1)]
+        assert max(weights, default=0) == n_cut - 1
+        assert max((u * v for u, v in zip(weights, weights[1:])), default=0) == (n_cut - 1) * (n_cut - 2)
         assert (n_cut - 1) < n_cut
         assert (n_cut - 1) * (n_cut - 2) < n_cut * n_cut
         assert n_cut * (n_cut + 1) > n_cut * n_cut
@@ -646,7 +681,7 @@ def check_coherent_compression():
     comparator = mat(4, lambda i, j: F(1, 2) if i == j < 2 else 0)
 
     def gram(verts):
-        return mat(len(verts), lambda i, j: sum(a * b for a, b in zip(verts[i], verts[j])))
+        return mat(len(verts), lambda i, j: sum(a * b for a, b in zip(verts[i], verts[j], strict=True)))
 
     def diff_mat(u):
         st = gram(head + mmul(u, tail))
@@ -667,9 +702,29 @@ def check_coherent_compression():
     assert spec_powers(full) == spec_powers(diff_mat(ident))
     assert spec_powers(full)[1] > spec_powers(dephased)[1]
 
+    # Rectangular 3x2 tail isometry check (5 spectral power sums on 5x5 difference).
+    comp5 = mat(5, lambda i, j: F(1, 2) if i == j < 2 else 0)
+    tail3 = tail + ((F(0), F(0)),)
+    u3 = (
+        (F(3, 5), F(0), F(-4, 5)),
+        (F(0), F(1), F(0)),
+        (F(4, 5), F(0), F(3, 5)),
+    )
+    rot_tail3 = tuple(
+        tuple(sum(u3[i][k] * tail3[k][j] for k in range(3)) for j in range(2))
+        for i in range(3)
+    )
+    st3_id = gram(head + tail3)
+    st3_rot = gram(head + rot_tail3)
+    diff5_id = madd(mscale(st3_id, F(1, mtr(st3_id))), mscale(comp5, -1))
+    diff5_rot = madd(mscale(st3_rot, F(1, mtr(st3_rot))), mscale(comp5, -1))
+    assert spec_powers(diff5_id) == spec_powers(diff5_rot)
+
     # Single-ray coherent tail vs dephased tail: trace distance b > b^2.
     a, b = F(3, 5), F(4, 5)
     ray_diff = ((a * a - 1, a * b), (a * b, b * b))
+    assert mtr(ray_diff) == 0
+    assert ray_diff[0][0] == -b * b and ray_diff[1][1] == b * b
     assert mmul(ray_diff, ray_diff) == mscale(ident, b * b)
     assert b > b * b
 

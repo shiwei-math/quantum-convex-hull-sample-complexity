@@ -1,7 +1,7 @@
 cff-version: 1.2.0
-message: "Please cite the manuscript when using these results or the exact verifier."
+message: "Please cite the manuscript when using these results, the exact verifier, or the Lean 4 certificate."
 type: software
-title: "Exact sample complexity of testing quantum separability, stabilizer, and Gaussian convex hulls"
+title: "Fixed-gap sample complexity of testing separable, stabilizer, and Gaussian convex hulls"
 authors:
   - family-names: Chen
     given-names: Shiwei
@@ -20,9 +20,10 @@ keywords:
   - fermionic Gaussian states
   - bosonic Gaussian convex hull
   - quantum tomography
+  - Lean 4
 preferred-citation:
   type: unpublished
-  title: "Exact sample complexity of testing quantum separability, stabilizer, and Gaussian convex hulls"
+  title: "Fixed-gap sample complexity of testing separable, stabilizer, and Gaussian convex hulls"
   authors:
     - family-names: Chen
       given-names: Shiwei

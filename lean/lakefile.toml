@@ -1,0 +1,13 @@
+name = "quantum_convex_hull_testing"
+defaultTargets = ["QuantumConvexHullTesting"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.34.1"
+
+[[lean_lib]]
+name = "QuantumConvexHullTesting"
