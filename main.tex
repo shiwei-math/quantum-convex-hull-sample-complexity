@@ -1,0 +1,1826 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,array,booktabs}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{22,62,102}
+\usepackage[colorlinks=true,allcolors=ink,bookmarksnumbered=true]{hyperref}
+\hypersetup{
+  pdftitle={Exact sample complexity of testing quantum separability, stabilizer, and Gaussian convex hulls},
+  pdfauthor={Shiwei Chen},
+  pdfsubject={Quantum property testing, sample complexity, separability, stabilizer polytope, and fermionic and bosonic Gaussian convex hulls},
+  pdfkeywords={quantum property testing, sample complexity, quantum separability, Schmidt number, stabilizer polytope, fermionic Gaussian states, bosonic Gaussian convex hull, quantum tomography}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Ber}{\mathrm{Ber}}
+\newcommand{\rel}{\mathrm{rel}}
+\newcommand{\SWAP}{\mathrm{SWAP}}
+\newcommand{\SEP}{\mathrm{SEP}}
+\newcommand{\STAB}{\mathrm{STAB}}
+\newcommand{\FG}{\mathrm{FG}}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\bra}[1]{\langle #1|}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\braket}[2]{\langle #1,#2\rangle}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+
+\raggedbottom
+\setlength{\emergencystretch}{1.5em}
+
+\title{\bfseries\LARGE Exact sample complexity of testing quantum separability,\\
+stabilizer, and Gaussian convex hulls}
+\author{Shiwei Chen\\[3pt]
+  \small Nanjing Tech University, Nanjing 211816, China\\
+  \small \href{mailto:zabc@njtech.edu.cn}{\texttt{zabc@njtech.edu.cn}}
+  \quad \small \href{https://orcid.org/0009-0001-2523-700X}{ORCID 0009-0001-2523-700X}}
+\date{\normalsize December 21, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Given identical independent copies of an unknown mixed quantum state
+$\rho$, how many copies are necessary and sufficient --- under arbitrary
+joint measurements and with no side information --- to decide whether
+$\rho$ belongs to the closed convex hull $K$ of a standard family of free
+quantum states, or is bounded away from $K$ in trace distance
+$D_K(\rho)=\inf_{\sigma\in K}\|\rho-\sigma\|_1/2$ or squared fidelity
+$F_K(\rho)=\sup_{\sigma\in K}\|\sqrt{\rho}\sqrt{\sigma}\|_1^2$?
+For every fixed feasible gap, we determine the exact endpoint sample
+complexity ($D_K=0$ vs.\ $D_K\ge b$, or $F_K=1$ vs.\ $F_K\le g$) across
+all four canonical quantum resource hulls:
+\begin{enumerate}
+  \item Separable states ($\SEP$) and states of Schmidt number at most
+        any fixed integer $\chi\ge 1$ on $\C^d\otimes\C^d$:
+        $\Theta(d^3)$ copies, resolving the gap between $\Omega(d^2)$
+        and $O(d^4)$ at fixed gap posed at the FOCS~2024 Quantum Learning
+        Workshop and Open Quantum Problem~E30. For unbalanced dimensions
+        $u\le v$, the complexity is $O(uv^2)$ and $\Omega(uv^2/\log^4 v)$,
+        matching at $\Theta(uv^2)$ whenever $u\ge v^\gamma$ for fixed
+        $\gamma>0$.
+  \item Stabilizer mixtures ($\STAB$) on $n$ qubits: $\Theta(2^n n^2)$
+        copies.
+  \item Fermionic Gaussian mixtures ($\FG$) on $n$ modes (both or fixed
+        parity, ordinary or displaced orbit): $\Theta(2^n n^2\log n)$
+        copies.
+  \item Bosonic Gaussian mixtures (with displacement and squeezing, no
+        energy bound): no finite uniform copy bound exists, already for a
+        single mode.
+\end{enumerate}
+For every fixed interior threshold ($0<a<b<1$ or $0<g<f<1$), we show
+that any convex hull containing $I/N$ whose generating rays admit
+subexponential trace-norm nets $\exp(o(N))$ requires
+$\Omega(N^2/\log^4 N)$ copies, matching full tomography $O(N^2)$ up to
+polylogarithmic factors.
+
+Our upper bounds combine the integral pretty-good measurement entropy
+increment of Grewal et al.\ with a dynamically updated quadratic
+Lyapunov metric $Q_P(X)=\Tr(X T_P(X))$, signed coarse-sampling channels
+for Schmidt and spin orbits that avoid fine-net penalties, and a
+weighted-swap validation observable. Our lower bounds match higher
+positive matrix moments inside the free cone via Markov polynomial
+extrapolation, embed independent hidden directions with a common
+identity reserve, and separate the entire hull with a single contraction
+witness. Complementing these unrestricted-input lower bounds, we prove
+full-range positive testing theorems when either the input rank $r\ge 1$
+or the comparator mixture size $k\ge 1$ is bounded, including a
+dimension-free fidelity compiler in arbitrary separable Hilbert spaces
+and full-range trace-distance testers for $\SEP$/Schmidt, $\STAB$, and
+$\FG$.
+\end{abstract}
+
+\section{Introduction and main results}\label{sec:intro}
+
+A central question in quantum property testing is how the sample
+complexity of recognizing a structured quantum resource changes when
+classical mixtures are free. For pure states, testing whether an unknown
+pure state is a product state, a stabilizer state, or a fermionic or
+bosonic Gaussian state requires only a dimension-free number of copies
+--- often a constant number of copies at constant gap --- via swap
+tests, Bell-difference sampling, or Gaussian symmetry
+tests~\cite{SoleimanifarWright,GNW,YaghubiRad,IyerGauss,Briet}. Once
+the unknown input is allowed to be an arbitrary mixed state $\rho$ and
+the target set is the trace-norm closed convex hull $K$ of the free pure
+rays, the picture changes dramatically. Even for bipartite separability
+($\SEP$) on $\C^d\otimes\C^d$, the best known lower bound was
+$\Omega(d^2/\varepsilon^2)$ due to B\u{a}descu and
+O'Donnell~\cite{BadescuODonnell,BadescuThesis}, while the best upper
+bound was $O(d^4/\varepsilon^2)$ via full quantum state tomography
+(O'Donnell and Wright~\cite{ODonnellWright}); closing this quadratic gap
+at fixed accuracy was highlighted as a flagship open problem at the
+FOCS~2024 Workshop on Learning Quantum States~\cite[p.~4]{FOCS24Open}
+and catalogued as Open Quantum Problem~E30~\cite{OQP_E30}.
+
+In this paper we determine the exact endpoint sample complexity of
+testing membership in the closed convex hulls of all four standard
+quantum resource families --- separable and bounded-Schmidt-number
+states, stabilizer states, fermionic Gaussian states, and bosonic
+Gaussian states --- and we show that moving even slightly into the
+tolerant interior drives the sample complexity all the way up to the
+tomography threshold $N^2/\operatorname{polylog}(N)$.
+
+\subsection{Setup and main theorems}\label{sec:main-thms}
+
+Let $\cH$ be a separable Hilbert space. For normal states $\rho,\sigma$
+on $\cH$, write
+\[
+  D(\rho,\sigma)\ =\ \tfrac{1}{2}\|\rho-\sigma\|_1,
+  \qquad
+  F(\rho,\sigma)\ =\ \|\sqrt{\rho}\sqrt{\sigma}\|_1^2
+\]
+for the trace distance and \emph{squared} Uhlmann fidelity. Given a
+trace-norm closed convex hull $K$ generated by a family of pure rays,
+define the hull distance and hull fidelity by
+\[
+  D_K(\rho)\ =\ \inf_{\sigma\in K} D(\rho,\sigma),
+  \qquad
+  F_K(\rho)\ =\ \sup_{\sigma\in K} F(\rho,\sigma).
+\]
+A testing protocol receives $t$ identical independent copies
+$\rho^{\otimes t}$ of a single unknown normal state $\rho$ and applies
+an arbitrary two-outcome joint POVM (with unbounded computation and no
+side information; our lower bounds also cover arbitrary adaptive
+measurement schedules, which induce a single joint POVM) to decide a
+promise problem with worst-case error at most $1/3$. All logarithms in
+proofs are natural ($\ln$) unless a base is written explicitly.
+
+\begin{theorem}[Sharp endpoint sample complexity]\label{thm:endpoint}
+Fix any feasible endpoint promise: either trace distance $D_K(\rho)=0$
+versus $D_K(\rho)\ge b$ with $0<b<1$, or squared fidelity $F_K(\rho)=1$
+versus $F_K(\rho)\le g$ with $0<g<1$. For worst-case error at most $1/3$
+under arbitrary joint POVMs (with constants depending on the fixed
+threshold and, where applicable, on the fixed integer Schmidt number
+$\chi\ge 1$), the exact copy complexity is as follows:
+\begin{enumerate}
+  \item \emph{Separability and fixed Schmidt number:} On
+        $\C^d\otimes\C^d$, testing $\SEP$ or the convex hull of states
+        of Schmidt number at most $\chi\ge 1$ requires $\Theta(d^3)$
+        copies. More generally, on $\C^u\otimes\C^v$ with $u\le v$ and
+        $u$ exceeding a threshold-dependent constant, the complexity is
+        $O(uv^2)$ and $\Omega(uv^2/\log^4 v)$, and the logarithm vanishes
+        --- giving the exact rate $\Theta(uv^2)$ --- whenever
+        $u\ge v^\gamma$ for any fixed $\gamma>0$.
+  \item \emph{Stabilizer convex hull ($\STAB$):} On $n$ qubits, testing
+        the stabilizer polytope requires $\Theta(2^n n^2)$ copies.
+  \item \emph{Fermionic Gaussian convex hull ($\FG$):} On $n$ fermionic
+        modes --- whether taking both parity sectors, a fixed parity
+        sector, the ordinary quadratic orbit, or the displaced orbit
+        generated by linear and quadratic Majorana operators --- testing
+        the convex hull requires $\Theta(2^n n^2\log n)$ copies.
+  \item \emph{Bosonic Gaussian convex hull:} With arbitrary displacement
+        and squeezing and no energy bound, no finite uniform copy bound
+        exists, already for a single bosonic mode.
+\end{enumerate}
+\end{theorem}
+
+Several structural conventions in Theorem~\ref{thm:endpoint} merit
+explicit note. First, for both fermionic and bosonic Gaussian families,
+taking the trace-norm closed convex hull of all \emph{mixed} Gaussian
+density operators yields the exact same hull $K$ as taking the closed
+convex hull of pure Gaussian rays: every mixed Gaussian state
+diagonalizes via a Gaussian unitary into a product of thermal modes,
+which decomposes into occupation eigenstates for fermions and into
+mixtures of coherent states for bosons (a thermal oscillator with mean
+photon number $v>0$ has radial Gaussian distribution
+$e^{-|z|^2/v}\,d^2z/(\pi v)$ over coherent rays, reproducing the thermal
+weights $v^j/(1+v)^{j+1}$, with vacuum covering $v=0$). Second, for
+fermions, a single Majorana operator exchanges the even and odd parity
+orbits, so both single-sector hulls share the same rate; our lower-bound
+witnesses lie strictly in the even sector and therefore apply equally to
+single-sector and unrestricted inputs. For the displaced fermionic
+Gaussian orbit generated by linear and quadratic Majoranas, the
+extra-mode isometric embedding of Lyu and Bu~\cite{LyuBu} identifies it
+with the ordinary even-parity orbit on $n+1$ modes: specifically,
+$x\mapsto \ket{0}\Pi_+ x + \ket{1}\Pi_- x$ is unitary onto the even
+sector of $n+1$ modes, where the Majoranas
+$X\otimes I, Y\otimes I, Z\otimes c_j$ carry the quadratic generators
+fixing the first real coordinate to $i c_j$ and $c_j c_k$; since the
+vacuum stabilizer contains $U(n+1)$ acting transitively on unit vectors
+in $\R^{2n+2}$, right multiplication brings any spin rotation to one
+fixing the first coordinate while preserving the vacuum ray image,
+identifying the pure orbits and hence their convex hulls and both
+metrics identically. Third, at the degenerate outer endpoints $b=1$ or
+$g=0$, the far promise is empty for spanning families (every nonzero
+state has strictly positive overlap with some spanning ray, and
+$D\le\sqrt{1-F}$); in the single-sector fermionic target with
+unrestricted inputs, zero fidelity means support in the opposite sector,
+which a single-copy parity measurement decides immediately.
+
+Next, moving from exact membership to any fixed positive interior
+threshold raises the sample complexity nearly to full state tomography.
+
+\begin{theorem}[Interior thresholds approach tomography]\label{thm:interior}
+Let $K_N$ be a sequence of closed convex hulls of states on
+$N$-dimensional Hilbert spaces such that $I/N\in K_N$ and, for every
+fixed trace-distance radius $\delta>0$, the generating pure rays admit a
+$\delta$-net of size $\exp(o(N))$ (more generally, it suffices that
+$I/N$ is free on an $N$-dimensional subspace $V_N$ and the projections
+of the generating rays onto $V_N$ admit such nets in vector norm inside
+the unit ball). Then for every fixed interior promise --- either
+$D_K(\rho)\le a$ versus $D_K(\rho)\ge b$ ($0<a<b<1$) or $F_K(\rho)\ge f$
+versus $F_K(\rho)\le g$ ($0<g<f<1$) --- testing requires
+\[
+  \Omega\big(N^2/\log^4 N\big)
+\]
+copies, while full tomography gives $O(N^2)$ copies. In particular,
+interior testing requires $\Omega(d^4/\log^4 d)$ vs.\ $O(d^4)$ for
+$\SEP$ and fixed $\chi$ on $\C^d\otimes\C^d$, $\Omega(4^n/n^4)$ vs.\
+$O(4^n)$ for $\STAB$ and $\FG$ on $n$ qubits or modes, and no finite
+uniform bound for a single bosonic mode.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.34\textwidth} >{\raggedright\arraybackslash}p{0.32\textwidth} >{\raggedright\arraybackslash}p{0.27\textwidth}@{}}
+\toprule
+Convex hull and system size & Endpoint copies & Interior copies \\
+\midrule
+$\SEP$ on $\C^d\otimes\C^d$ (also Schmidt $\le\chi$) & $\Theta(d^3)$ & $\Omega(d^4/\log^4 d)$, $O(d^4)$ \\
+$\SEP$ / Schmidt $\le\chi$ on $\C^u\otimes\C^v$ ($u\le v$) & $O(uv^2)$ vs.\ $\Omega(uv^2/\log^4 v)$; $\Theta(uv^2)$ if $u\ge v^\gamma$ & $\Omega(u^2v^2/\log^4(uv))$, $O(u^2v^2)$ \\
+$\STAB$ on $n$ qubits & $\Theta(2^n n^2)$ & $\Omega(4^n/n^4)$, $O(4^n)$ \\
+Ordinary and displaced $\FG$ on $n$ modes & $\Theta(2^n n^2\log n)$ & $\Omega(4^n/n^4)$, $O(4^n)$ \\
+Bosonic Gaussian hull ($\ge 1$ mode, no energy bound) & No finite uniform bound & No finite uniform bound \\
+\bottomrule
+\end{tabular}
+\caption{Exact endpoint and near-tomographic interior copy complexities under arbitrary joint POVMs at fixed feasible trace-distance or squared-fidelity gaps.}
+\label{tab:rates}
+\end{table}
+
+Theorems~\ref{thm:endpoint} and~\ref{thm:interior} rule out any
+rank-free dimension-free (or $\operatorname{poly}(n)$) convex-hull
+tester already at constant gap. In sharp contrast, restricting either
+the input rank $r\ge 1$ or the number of mixture terms $k\ge 1$ in the
+comparator restores polynomial sample complexity across the \emph{entire}
+range of thresholds.
+
+\begin{theorem}[Full-range fidelity compiler under rank or term caps]\label{thm:pos-fid}
+Let $\cH$ be a separable (possibly infinite-dimensional) Hilbert space
+and let $S$ be a set of pure rays with closed convex hull $K$. Suppose
+there exists a dimension-free pure-input tester deciding
+$h(v):=\sup_{s\in S}|\braket{v}{s}|^2\ge f$ versus $h(v)\le g$ for all
+$0<g<f\le 1$ in $\operatorname{poly}(1/(f-g))$ copies (possibly also
+polynomial in fixed structural parameters such as a Schmidt bound $\chi$).
+Then for all thresholds $0<g<f\le 1$ with gap $\Delta=f-g>0$:
+\begin{enumerate}
+  \item For inputs $\rho$ of rank at most an integer $r\ge 1$, testing
+        $F_K(\rho)\ge f$ versus $F_K(\rho)\le g$ against the entire
+        closed convex hull $K$ requires $\operatorname{poly}(r,1/\Delta)$
+        copies, independent of $\dim\cH$.
+  \item For inputs $\rho$ of arbitrary (possibly infinite) rank, testing
+        $F_{K_k}(\rho)\ge f$ versus $F_{K_k}(\rho)\le g$ against the set
+        $K_k$ of convex combinations of at most $k\ge 1$ rays in $S$
+        requires $\operatorname{poly}(k,1/\Delta)$ copies, independent
+        of $\dim\cH$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Conditional four-family fidelity applications]\label{cor:pilots}
+Instantiating Theorem~\ref{thm:pos-fid} with any dimension-free
+polynomial-copy full-range pure-ray overlap tester for product or
+bounded-Schmidt-number rays~\cite{SoleimanifarWright,BHN}, stabilizer
+rays~\cite{GNW}, or fermionic and bosonic Gaussian
+rays~\cite{YaghubiRad,IyerGauss,Briet} yields dimension-free
+$\operatorname{poly}(r,1/\Delta)$ hull fidelity testers for rank-$r$
+inputs and $\operatorname{poly}(k,1/\Delta)$ testers for $k$-term
+comparators on arbitrary-rank inputs across all four families.
+\end{corollary}
+
+Because Fuchs--van de Graaf inequalities do not preserve arbitrary pairs
+of tolerant trace thresholds $0<a<b<1$, full-range trace-distance
+testing requires a dedicated coherent compression argument.
+
+\begin{theorem}[Full-range trace-distance testing under rank or term caps]\label{thm:pos-trace}
+Fix integers $r,k,\chi\ge 1$ and arbitrary trace-distance thresholds
+$0\le a<b<1$ with gap $\Delta=b-a>0$.
+\begin{enumerate}
+  \item \emph{Separability and fixed Schmidt number ($\SEP$/$\chi$):} On
+        arbitrary (possibly infinite-dimensional) separable bipartite
+        spaces $\cH_A\otimes\cH_B$, testing $D_K(\rho)\le a$ versus
+        $D_K(\rho)\ge b$ requires at most $\operatorname{poly}(r,\chi,1/\Delta)$
+        copies for inputs of rank at most $r$, and at most
+        $\operatorname{poly}(k,\chi,1/\Delta)$ copies for arbitrary-rank
+        inputs against comparators with at most $k$ mixture terms.
+  \item \emph{Stabilizer and fermionic Gaussian hulls ($\STAB$ and $\FG$):}
+        On $n$ qubits or $n$ modes, testing $D_K(\rho)\le a$ versus
+        $D_K(\rho)\ge b$ requires at most $\operatorname{poly}(n,r,1/\Delta)$
+        copies for inputs of rank at most $r$, and at most
+        $\operatorname{poly}(n,k,1/\Delta)$ copies for arbitrary-rank
+        inputs against comparators with at most $k$ mixture terms.
+\end{enumerate}
+\end{theorem}
+
+Note the exact boundaries left open: the optimal logarithmic factor in
+the interior regime ($\Omega(N^2/\log^4 N)$ vs.\ $O(N^2)$), optimal
+shrinking-gap dependence as $b-a\to 0$, a dimension-free trace compiler
+from an arbitrary black-box pure-ray pilot alone, and a bounded-rank
+trace-distance theorem for the energy-unbounded bosonic Gaussian hull all
+remain open.
+
+\subsection{Comparison with prior work}\label{sec:prior}
+
+\emph{Separability and bounded-rank separability.}
+For unrestricted bipartite inputs on $\C^d\otimes\C^d$, B\u{a}descu and
+O'Donnell~\cite{BadescuODonnell,BadescuThesis} proved an
+$\Omega(d^2/\varepsilon^2)$ lower bound for testing $\SEP$, while
+O'Donnell--Wright tomography~\cite{ODonnellWright} gives
+$O(d^4/\varepsilon^2)$. Theorem~\ref{thm:endpoint}(1) settles this gap
+at fixed gap with the exact rate $\Theta(d^3)$ (answering~\cite[p.~4]{FOCS24Open}
+and~\cite{OQP_E30}). For the special case of \emph{finite-dimensional
+bounded-input-rank $\SEP$ endpoint testing} ($a=0$ or $f=1$, $\chi=1$),
+Bernasconi and Malavolta~\cite[Theorem~7.1]{BernasconiMalavolta}
+recently established a polynomial dimension-reduction theorem in
+Frobenius norm: because $\operatorname{rank}(\rho)\le r$ forces the
+positive spectral projection $E=1_{(0,\infty)}(\rho-\sigma)$ to have rank
+at most $r$, one has $D(\rho,\sigma)=\Tr(E(\rho-\sigma))\le\sqrt{r}
+\|\rho-\sigma\|_2$, so combining~\cite[Theorem~7.1]{BernasconiMalavolta}
+with small-space tomography already yields a dimension-free polynomial
+test for the finite-dimensional bounded-rank $\SEP$ endpoint. However,
+Frobenius conversion does not preserve positive interior trace thresholds
+$a>0$ (since $D\le a$ implies only $\|\rho-\sigma\|_2\le 2a$, which can
+exceed $b/\sqrt{r}$), nor does it treat general Schmidt-number hulls
+$\chi\ge 2$, arbitrary-rank $k$-term-capped comparators, or
+infinite-dimensional spaces; Theorems~\ref{thm:pos-fid} and~\ref{thm:pos-trace}
+handle all of these regimes directly.
+
+\emph{Stabilizer and Gaussian hulls.}
+Prior work on mixed-state magic and Gaussianity has focused on R\'enyi
+entropy promises~\cite{HaugTarabunga}, single-copy linear
+witnesses~\cite{LiuLiu}, conditional computational
+hardness~\cite{LEO}, monotone promises~\cite{Bansal}, testing membership
+in the non-convex manifold of Gaussian states themselves~\cite{Bittel,Girardi},
+one-sided hull witnesses~\cite{Tarabunga,DPZ}, or pure-state /
+energy-bounded agnostic learning~\cite{Arulandu,BHN,CVdPC}.
+Theorems~\ref{thm:endpoint} and~\ref{thm:interior} establish the exact
+unrestricted joint-POVM sample complexity of convex-hull membership
+itself across all three families.
+
+\emph{Technical ingredients and credits.}
+Our upper-bound engine (Section~\ref{sec:upper}) builds directly on the
+integral pretty-good measurement and entropy-increment inequality of
+Grewal, Pelecanos, Spilecki, Tang, and
+Wright~\cite[Lemmas~3.2 and~4.8--4.10]{GPSTW}; our
+Lemma~\ref{lem:pgm-post} is the one-bit posterior consequence of their
+lemmas. Our validation observable generalizes the quantum $\chi^2$
+statistic of B\u{a}descu, O'Donnell, and Wright~\cite[Section~6]{BOW} to
+a reference metric $P$ distinct from the candidate $\sigma$; the key new
+ingredients are learning in an adaptively updated quadratic metric $Q_P$
+and signed coarse-sampling channels for Schmidt and spin orbits that
+remove fine-net overheads. Our lower-bound engine
+(Sections~\ref{sec:cone}--\ref{sec:boson}) adapts the directional
+replacement framework of Wang~\cite[Section~3, Theorem~1.5]{Wang} (and
+cf.\ Chen, Gao, and Wang~\cite{CGW} for pairwise closeness) from scalar
+weights to positive matrix-valued moments matched inside a free cone,
+group-specific orbit tilts, and a single contraction witness controlling
+the entire convex hull. In Sections~\ref{sec:pos-fid}--\ref{sec:pos-trace},
+our positive compilers combine the convex-roof fidelity identity of
+Streltsov, Kampermann, and Bru\ss~\cite{SKB}, the common random
+purification principle of Tang, Wright, and Zhandry~\cite{TWZ} and
+Walter and Witteveen~\cite{WW}, quantum OR aggregation~\cite{HLM}, and
+unknown-isometry twirling (cf.\ Lowe and Tan~\cite[Theorem~1.1]{LoweTan}
+in finite dimension) with a coherent vertical compression and swap
+spectral filter.
+
+\section{Upper bounds via dynamic quadratic metrics and coarse sampling}\label{sec:upper}
+
+Work in finite dimension $N$. For a positive definite density operator
+$P$, define the symmetric multiplication map $L_P(H)=(PH+HP)/2$, its
+inverse $T_P=L_P^{-1}$, and the quadratic form on Hermitian matrices
+\begin{equation}\label{eq:QP-def}
+  Q_P(X)\ =\ \Tr\big(X T_P(X)\big)
+         \ =\ \sup_{H=H^*}\big\{2\Tr(XH)-\Tr(PH^2)\big\}.
+\end{equation}
+Completing the square $\Tr(PH^2)-2\Tr(XH)+\Tr(XT_P(X))
+=\Tr(P(H-T_P(X))^2)\ge 0$ proves~\eqref{eq:QP-def}. In an eigenbasis of
+$P$ with eigenvalues $p_i>0$, $T_P$ multiplies entry $(i,j)$ by
+$2/(p_i+p_j)$, and $T_P(X)=2\int_0^\infty e^{-sP}Xe^{-sP}\,ds$ shows
+that $T_P$ is completely positive. If $P\succeq I/(cN)$, then
+$T_P(I)=P^{-1}\preceq cNI$ and $Q_P(X)\le cN\|X\|_2^2$. Taking multiples
+of the sign of $X$ in~\eqref{eq:QP-def} and comparing quadratic
+penalties yield the two fundamental domination bounds
+\begin{equation}\label{eq:QP-dom}
+  \|X\|_1^2\ \le\ Q_P(X),
+  \qquad
+  P'\succeq P/c\ \Longrightarrow\ Q_{P'}(X)\ \le\ c\,Q_P(X).
+\end{equation}
+In particular, $P'\succeq\sigma/c$ implies $Q_{P'}(\sigma)\le c$ for any
+state $\sigma$ (including singular $\sigma$, by Cauchy--Schwarz in the
+dual formula).
+
+\subsection{A prior-weighted measurement inequality}\label{sec:pgm}
+
+Let $p$ be a finite prior on states $\{\rho_x\}$. On $j\ge 1$ copies,
+put $S_j=\sum_x p_x\rho_x^{\otimes j}$ and define the integral
+pretty-good measurement (PGM) POVM
+\[
+  M_y\ =\ \cD_{S_j}\big(p_y\rho_y^{\otimes j}\big),
+  \qquad
+  \cD_S(Z)\ =\ \int_0^\infty (S+tI)^{-1}Z(S+tI)^{-1}\,dt
+\]
+on $\supp(S_j)$, completed arbitrarily on $\ker(S_j)$. Since
+$\cD_S(S)=I_{\supp(S)}$, $\{M_y\}$ is a valid POVM. When $X\sim p$ is
+the true label and $Y$ is the outcome, the joint law
+$\Pr(X=x,Y=y\mid j)=p_x p_y\Tr(\rho_x^{\otimes j}\cD_{S_j}(\rho_y^{\otimes j}))$
+is symmetric in $(x,y)$ by cyclicity of trace through the two identical
+resolvents, so $Y$ also has marginal $p$. Now draw $j$ uniformly from
+$\{T,\dots,2T-1\}$, apply $\{M_y\}$ on $j$ copies, write
+$\widehat\rho=\rho_Y$, and set $\bar\rho_x=\E[\widehat\rho\mid X=x]$
+(averaging over both $j$ and $Y$).
+
+\begin{lemma}[One-bit posterior consequence of Grewal et al.~\cite{GPSTW}]\label{lem:pgm-post}
+Let $Z$ be any classical label drawn conditionally on $X$, independently
+of the measurement outcome $(j,Y)$ given $X$, and associate a POVM
+effect $0\preceq A_z\preceq I$ with each label $z$. Then
+\begin{equation}\label{eq:pgm-kl}
+  \E_{X,Z}\,d_{\Ber}\big(\Tr(A_Z\rho_X)\,\|\,\Tr(A_Z\bar\rho_X)\big)
+  \ \le\ \frac{I(X:Z)+\ln 2}{T},
+\end{equation}
+where $d_{\Ber}$ is binary relative entropy (in nats) and $I(X:Z)$ is
+classical mutual information.
+\end{lemma}
+
+\begin{proof}
+This is the one-bit posterior consequence of
+\cite[Lemmas~3.2 and~4.8--4.10]{GPSTW}; we include the self-contained
+derivation for completeness. Fix one effect $A$ and let $B_x$ denote the
+induced diagonal Bernoulli state on one classical bit. Put
+$S_j^+=\sum_x p_x\rho_x^{\otimes j}\otimes B_x$ and consider the quantum
+relative-entropy increment
+\[
+  \Delta_x(j)\ =\ D_\rel(\rho_x^{\otimes j}\otimes B_x\,\|\,S_j^+)
+                 -D_\rel(\rho_x^{\otimes j}\,\|\,S_j).
+\]
+For each bit outcome $b\in\{0,1\}$ with $B_x(b)>0$, let $C$ be the
+corresponding block of $S_j^+$ and $\omega=\rho_x^{\otimes j}$. Since
+$h(W)=\Tr(\omega\ln W)$ is concave on positive operators with
+Fr\'echet derivative $\Tr(\omega\cD_{S_j}(\cdot))$ at $S_j$ (by the
+resolvent formula for $\ln$), the tangent inequality at $S_j$ evaluated
+at $uC$ ($u>0$) gives $h(C)-h(S_j)\le u m - 1 - \ln u$ where
+$m=\Tr(\omega\cD_{S_j}(C))>0$; minimizing at $u=1/m$ yields
+\[
+  \Tr\big(\omega(\ln C-\ln S_j)\big)\ \le\ \ln\Tr\big(\omega\cD_{S_j}(C)\big)
+\]
+(approaching singular blocks via $C+\zeta S_j$ as $\zeta\downarrow 0$,
+sandwiched between $C+\zeta\lambda_{\min}(S_j)I$ and $C+\zeta\|S_j\|I$,
+omitting zero-probability bits). Weighting by $B_x(b)$ and summing over
+$b\in\{0,1\}$ shows that $\Delta_x(j)$ bounds from below
+$d_{\Ber}(\Tr(A\rho_x)\,\|\,\sum_y\Pr(Y=y\mid x,j)\Tr(A\rho_y))$.
+
+Now let $q\ll p$ be any shifted prior (specifically, the posterior
+$p(\cdot\mid z)$ for fixed $z$, while the measurement prior $p$ remains
+fixed!). Expanding the logarithms gives
+\[
+  \E_{X\sim q}\Delta_X(j)
+  \ =\ I_q(X:B\mid H^j) + d_j^+ - d_j,
+\]
+where $d_j=D_\rel(S_j(q)\,\|\,S_j(p))$ and
+$d_j^+=D_\rel(S_j^+(q)\,\|\,S_j^+(p))$. By data processing (measuring
+the $(j+1)$-st copy with $A$ gives $S_j^+$, and discarding the bit gives
+$S_j$), $d_j\le d_j^+\le d_{j+1}$, so telescoping over
+$j=T,\dots,2T-1$ bounds $\sum_{j=T}^{2T-1}(d_j^+-d_j)\le d_{2T}-d_T
+\le D_\rel(q\,\|\,p)$. For the first term, conditional independence
+gives $I_q(X:B\mid H^j)=H_q(B\mid H^j)-H_q(B\mid X)$; measuring the $j$
+previous copies with the same bit effect $A$ can only increase
+$H_q(B\mid H^j)$ by data processing, so summing over $j=T,\dots,2T-1$
+yields at most $I_q(X:B^{2T})-I_q(X:B^T)$.
+
+Because the empirical success count $K_j$ is sufficient for i.i.d.\
+Bernoulli trials (all bitstrings of a fixed Hamming weight are equally
+likely), $I_q(X:B^{2T})-I_q(X:B^T)=[H_q(K_{2T})-H_q(K_T)]
+-[H_q(K_{2T}\mid X)-H_q(K_T\mid X)]$. Conditioned on $X$, adding an
+independent count cannot decrease entropy, so $H_q(K_{2T}\mid X)\ge
+H_q(K_T\mid X)$. For the unconditional counts, restricting $K_{2T}$ to a
+uniform random $T$-subset is a hypergeometric channel sending the uniform
+law on $\{0,\dots,2T\}$ to the uniform law on $\{0,\dots,T\}$ (realized
+by mixing a uniform $\mathrm{Beta}(1,1)$ Bernoulli parameter). Data
+processing for relative entropy against the uniform law gives
+$\ln(T+1)-H_q(K_T)\le\ln(2T+1)-H_q(K_{2T})$, hence
+$H_q(K_{2T})-H_q(K_T)\le\ln((2T+1)/(T+1))\le\ln 2$.
+
+Combining both pieces, averaging over $j\in\{T,\dots,2T-1\}$ using
+convexity of $d_{\Ber}$ in its second argument, setting $q=p(\cdot\mid z)$,
+and integrating over $z$ (so $\E_Z D_\rel(p(\cdot\mid Z)\,\|\,p)=I(X:Z)$)
+proves~\eqref{eq:pgm-kl}.
+\end{proof}
+
+\subsection{Learning in the current metric and coarse sampling channels}\label{sec:coarse}
+
+Let $P\succeq I/(cN)$ and $R=\E[Q_P(\rho_X)]$. Suppose the prior $p$ is
+supported on free states admitting a signed latent representation with
+fixed constants $C,c\ge 1$ and common finite coefficients $\{b_l\}$:
+\begin{align}
+  \rho_x\ &=\ \sum_l b_l\,\E[W_{Z_l}\mid X=x]+E_x,
+  \qquad \sum_l |b_l|\le C,\quad 0\preceq W_z\preceq CI,\quad \|E_x\|_1\le\xi/N,\nonumber\\
+  I(X:Z_l)\ &\le\ H,\qquad \E Q_P\big(\E[W_{Z_l}\mid X]\big)\le CR,\qquad H\ge 1.\label{eq:rep-assump}
+\end{align}
+By symmetry of the joint law $(X,Y)$ of the integral PGM and
+self-adjointness of $T_P$,
+\begin{equation}\label{eq:risk-step}
+  \E Q_P(\rho_X-\widehat\rho)
+  \ =\ 2\E\Tr\big(\rho_X T_P(\rho_X-\bar\rho_X)\big)
+  \ \le\ C_1\Big(\sqrt{\frac{NHR}{T}}+\xi\Big).
+\end{equation}
+Indeed, substitute~\eqref{eq:rep-assump} for the first factor $\rho_X$.
+For each $l$, $A_z=T_P(W_z)/(cCN)$ satisfies $0\preceq A_z\preceq I$;
+setting $p'=\Tr(A_{Z_l}\rho_X)$ and $q'=\Tr(A_{Z_l}\bar\rho_X)$, Jensen's
+inequality on the log affinity bounds $(\sqrt{p'}-\sqrt{q'})^2\le
+d_{\Ber}(p'\,\|\,q')$. Applying Cauchy--Schwarz via
+$|p'-q'|=|\sqrt{p'}-\sqrt{q'}|(\sqrt{p'}+\sqrt{q'})$ together with
+Lemma~\ref{lem:pgm-post} gives
+$\E|p'-q'|\le\sqrt{2\E(p'+q')(H+\ln 2)/T}$. By Cauchy--Schwarz in the
+inner product $Q_P$ and convexity of $Q_P$ (since $\bar\rho_X$ is a
+conditional expectation of $\widehat\rho\sim p$),
+$cCN\,\E(p'+q')=\E\braket{\E[W_{Z_l}\mid X]}{\rho_X+\bar\rho_X}_{Q_P}
+\le 2\sqrt{CR}\sqrt{R}$. Meanwhile the residual satisfies
+$|\Tr(E_x T_P(\rho_x-\bar\rho_x))|\le 2cN\|E_x\|_1\le 2c\xi$. Rescaling
+and summing $|b_l|$ proves~\eqref{eq:risk-step}.
+
+For a finite dictionary of $M$ pure rays (such as $\STAB$, which has
+$M\le 2^{O(n^2)}$ rays by enumerating signed generator sets), simply
+sampling an atom in a convex decomposition of $\rho_x$ satisfies
+\eqref{eq:rep-assump} with $\xi=0$ and $H=1+\ln M=O(n^2)$. For $\SEP$
+and $\FG$, a naive trace-norm net at precision $\xi/N$ would pay an
+extra $\log N$ factor (giving $O(uv\log(uv))$ or $O(n^3)$ instead of
+$O(u+v)$ or $O(n^2\log n)$). We eliminate this factor by signed
+coarse-sampling channels.
+
+\begin{lemma}[Coarse sampling for $\SEP$ and fixed Schmidt number $\chi$]\label{lem:coarse-sep}
+Let $\cH=\C^u\otimes\C^v$ ($u,v\ge 2$, $N=uv$), and let $\cA,\cB$
+denote the conditional expectations replacing the first or second
+subsystem by its maximally mixed state. Suppose
+$\cA(P)\preceq 2P$ and $\cB(P)\preceq 2P$. Then every prior on states of
+Schmidt number at most $\chi\ge 1$ satisfies~\eqref{eq:rep-assump} with
+$H=O_\chi(u+v+\ln(N/\xi))$.
+\end{lemma}
+
+\begin{proof}
+Replace $\chi$ by $\min(\chi,u)$ if needed. Because $\cA$ is a unital
+self-adjoint conditional expectation, $(\cA H)^2\preceq\cA(H^2)$, so
+plugging into~\eqref{eq:QP-def} with $\cA(P)\preceq 2P$ gives
+$Q_P(\cA X)\le 2Q_P(X)$ and likewise $Q_P(\cB X)\le 2Q_P(X)$, hence
+$Q_P(\cA\cB X)\le 4Q_P(X)$.
+
+First, for any unit vector $e\in\C^h$ ($h\ge 2$), we sample a random unit
+vector $w\in\C^h$ with $\E w=e/\sqrt{2}$ and $\E(ww^*)=(ee^*+I/h)/2$ at
+relative entropy $O(h)$ against uniform Haar sphere measure: draw $w$
+from the sphere conditioned on $x=|\braket{e}{w}|^2\ge 1/2$, which has
+density $(h-1)(1-x)^{h-2}$, probability $2^{1-h}$, and conditional mean
+$\E[x\mid x\ge 1/2]=(h+1)/(2h)$ (so every transverse coordinate has
+second moment $1/(2h)$); independently draw the phase of $\braket{e}{w}$
+uniformly on $[-\theta,\theta]$, where $\theta\in(0,\pi)$ is the unique
+solution to $\sin\theta/\theta=1/(\sqrt{2}\,\E[\sqrt{x}\mid x\ge 1/2])$.
+Since $\sqrt{x}-1/\sqrt{2}\ge (x-1/2)/2$ gives
+$\E\sqrt{x}-1/\sqrt{2}\ge 1/(4h)$ and $1-\sin\theta/\theta\le\theta^2/6$,
+we have $\theta\ge\sqrt{3/(2h)}$. The relative entropy against Haar
+measure is $(h-1)\ln 2+\ln(\pi/\theta)=O(h)$.
+
+Given a pure atom $\ket{\psi}=\sum_{i=1}^\chi s_i\ket{e_i}\otimes\ket{f_i}$,
+draw independent vectors $w_i$ around $e_i$ and $z_i$ around $f_i$, and
+set $W=\ket{w}\bra{w}$ where $\ket{w}=\sum_i s_i\ket{w_i}\otimes\ket{z_i}$
+(so $0\preceq W\preceq\chi I$). Diagonal terms ($i=j$) use the second
+moments and off-diagonal terms ($i\ne j$) use the product of the first
+moments, yielding
+\[
+  \E W\ =\ \cC(\ket{\psi}\bra{\psi}),
+  \qquad
+  \cC\ =\ \frac{(I+\cA)(I+\cB)}{4},
+  \qquad
+  \cC^{-1}\ =\ (2I-\cA)(2I-\cB).
+\]
+Sample an atom of $\rho_x$, draw the random vectors $(w_i,z_i)$, and
+round the Schmidt coefficients $s_i$ down to a grid of mesh
+$\xi/(100\chi^2 N)$, supplying only $(w_i,z_i)$ and the gridded
+coefficients as the label $Z$ (never the exact Schmidt bases). Rounding
+changes $\ket{w}$ by at most $\xi/(100\chi N)$ and $W$ in trace norm by
+at most $\xi/(50\sqrt{\chi}N)$. By convexity of relative entropy under
+mixing, $I(X:Z)\le O_\chi(u+v+\ln(N/\xi))$. Applying this smoothed
+representation to the four Schmidt-$\chi$ states
+$\rho_x,\cA\rho_x,\cB\rho_x,\cA\cB\rho_x$ and combining with
+coefficients $4,-2,-2,1$ from $\cC^{-1}$ satisfies~\eqref{eq:rep-assump}.
+\end{proof}
+
+\begin{lemma}[Coarse sampling for fermionic Gaussian states]\label{lem:coarse-fg}
+Work on the full $n$-mode Fock space ($N=2^n$, restricting afterwards to
+either parity sector if desired). There exist two random Gaussian unitary
+channels $\cB_+,\cB_-$ and constants $b_+,b_-\ge 0$ with $b_+-b_-=1$,
+$b_++b_-\le 50/31$, such that if $\cB_\pm(P)\preceq 4P$, then every
+prior on $\FG$ satisfies~\eqref{eq:rep-assump} with $\xi=0$ and
+$H=O(n^2\ln(n+1))$.
+\end{lemma}
+
+\begin{proof}
+Every real orthogonal transformation in $SO(2n)$ decomposes into
+$m=\binom{2n}{2}$ coordinate plane rotations in a fixed elimination
+order, whose Spin lifts $\exp(\theta c_i c_j/2)$ have operator
+derivative norm $1/2$. Gridding each angle at mesh $O(1/m)$ and
+including both double-cover lifts covers $\mathrm{Spin}(2n)$ by
+operator-norm balls of radius below $1/10$ using $\exp(O(n^2\ln(n+1)))$
+balls. By Haar translation invariance, the Haar ball
+$\|U-I\|_\op\le 1/10$ has measure $\exp(-O(n^2\ln(n+1)))$.
+
+Draw $U$ from Haar measure conditioned on $\|U-I\|_\op\le 1/10$, and
+conjugate $U$ by a uniformly random Majorana monomial $c_a$
+($a\in\{0,1\}^{2n}$); because conjugation is a group automorphism
+preserving the ball, the density relative to Haar remains bounded by the
+reciprocal ball mass. Expand $U$ in the orthonormal Majorana basis
+$\{c_a\}$ (which contains only even-weight monomials). For masks $a,b$,
+conjugating $c_a$ by $c_b$ multiplies by the character
+$\chi_a(b)=(-1)^{|a||b|-|a\cap b|}$. These $2^{2n}$ characters are
+distinct (their binary pairing matrix $I+J\pmod 2$ is invertible in even
+dimension $2n$), so averaging over $b$ cancels all cross terms on full
+Fock space. The identity coefficient satisfies
+$|2^{-n}\Tr U|\ge 1-\|U-I\|_\op\ge 9/10$, so the twirled conjugation
+channel has the exact form
+\[
+  \cL(\cdot)\ =\ \alpha I + (1-\alpha)\cR(\cdot),
+  \qquad \alpha\ \ge\ (9/10)^2\ =\ 81/100,
+\]
+where $\cR$ is a convex mixture of Gaussian unitary conjugations.
+
+Set $q=(1-\alpha)/\alpha\le 19/81<1$. Expanding
+$\cL^{-1}=\alpha^{-1}\sum_{j\ge 0}(-q)^j\cR^j$ and grouping even and odd
+terms in $\rho=\cL\cL^{-1}(\rho)$ writes
+$\rho=b_+\cB_+(\rho)-b_-\cB_-(\rho)$ with
+$b_+=\alpha/(2\alpha-1)$, $b_-=(1-\alpha)/(2\alpha-1)$
+($b_++b_-=1/(2\alpha-1)\le 50/31$), where each $\cB_\pm$ is a random
+Gaussian unitary channel ending with $\cL$ (using any sector-preserving
+unitary if $\alpha=1$). For a free input $\rho_x$, sample one pure
+Gaussian atom, apply the random unitary of $\cB_\pm$, and emit \emph{only
+the final pure ray} as the label $Z$. Conditioning on the starting ray
+and earlier unitaries, the pushforward density of $Z$ against the
+uniform orbit measure (half of each parity sector) is bounded by twice
+the reciprocal ball mass, so $I(X:Z)\le O(n^2\ln(n+1))$. Finally, since
+$\cB_\pm$ is a random unitary channel and $\cB_\pm(P)\preceq 4P$, the
+Schwarz inequality $\cB_\pm^*(H)^2\preceq\cB_\pm^*(H^2)$ in
+\eqref{eq:QP-def} gives $Q_P(\cB_\pm X)\le 4Q_P(X)$, establishing
+\eqref{eq:rep-assump} with $\xi=0$.
+\end{proof}
+
+\subsection{Metric iteration, weighted-swap validation, and proof of upper bounds}\label{sec:upper-proof}
+
+We now assemble the endpoint upper bounds of Theorem~\ref{thm:endpoint}.
+Start at $P_0=I/N$, so $R_0=\E Q_{P_0}(\rho_X)\le N$. At stage
+$j=0,\dots,J-1$ (with $J=\ceil{\log_2\log_2(2N)}$ and
+$T_j=\ceil{NH\,2^{j-J}}$), run the integral PGM of Section~\ref{sec:pgm}
+with respect to the conditional prior given past outcomes, obtaining
+estimate $\widehat\rho_j$, and update the metric $P_j\mapsto P_{j+1}$ by
+forming $P_{\mathrm{avg}}=(P_j+\widehat\rho_j+I/N)/3$ and setting:
+\begin{itemize}
+  \item $P_{j+1}=P_{\mathrm{avg}}$ for $\STAB$;
+  \item $P_{j+1}=\cC(P_{\mathrm{avg}})$ for $\SEP$/Schmidt (so
+        $\cA\cC\preceq 2\cC$ and $\cB\cC\preceq 2\cC$ maintain the
+        hypotheses of Lemma~\ref{lem:coarse-sep}, and
+        $P_{j+1}\succeq P_{\mathrm{avg}}/4$);
+  \item $P_{j+1}=\sum_{m\ge 0}2^{-m-1}\cB^m(P_{\mathrm{avg}})$ with
+        $\cB=(\cB_++\cB_-)/2$ for $\FG$ (so
+        $P_{j+1}\succeq P_{\mathrm{avg}}/2$ and
+        $\cB_\pm(P_{j+1})\preceq 2\cB(P_{j+1})\preceq 4P_{j+1}$,
+        maintaining Lemma~\ref{lem:coarse-fg}).
+\end{itemize}
+In all three cases, $P_{j+1}$ dominates $P_j,\widehat\rho_j,I/N$ each
+divided by $12$, so~\eqref{eq:QP-dom} and the triangle inequality give
+$Q_{P_{j+1}}(\rho_X)\le 24 Q_{P_j}(\rho_X-\widehat\rho_j)+24$. Averaging
+\eqref{eq:risk-step} over histories and applying Jensen's inequality
+yields the recursion (for $R_j=\E Q_{P_j}(\rho_X)\ge 1$ and $\xi\le 1$)
+\begin{equation}\label{eq:R-rec}
+  R_{j+1}\ \le\ C_4\Big(1+\sqrt{\frac{NH R_j}{T_j}}\Big),
+  \qquad R_0\ \le\ N.
+\end{equation}
+Taking logarithms gives
+$\ln R_{j+1}\le\ln(2C_4)+\frac{1}{2}(\ln R_j+(J-j)\ln 2)$. Unrolling
+from $j=0$ to $J$ discounts $\ln R_0\le\ln N$ by $2^{-J}\le 1/\log_2(2N)$
+while $\sum_{k\ge 1}k2^{-k}=2$, yielding $R_J=O(1)$ after
+$\sum_{j<J}(2T_j-1)=O(NH)$ total copies.
+
+Perform one final measurement at metric $P=P_J$ with
+$T=\ceil{C_5 NH/\varepsilon^4}$ copies and $\xi\le c_5\varepsilon^2$ (for
+fixed $\varepsilon>0$, so $H=O_\chi(u+v)$ for $\SEP$ at fixed gap). By
+\eqref{eq:risk-step} and Markov's inequality, the final candidate
+$\sigma=\widehat\rho\in K$ satisfies $Q_P(\rho-\sigma)\le\varepsilon^2$
+with Bayes probability at least $19/20$.
+
+\begin{lemma}[Weighted-swap validation observable]\label{lem:wswap}
+Let $P\succeq I/(cN)$ be a known positive definite density and let
+$\sigma$ be a known state. In an eigenbasis of $P$ with eigenvalues
+$p_i$, define the two-copy Hermitian operator $W\ket{ij}=2(p_i+p_j)^{-1}\ket{ji}$
+and
+\[
+  U\ =\ W - T_P(\sigma)\otimes I - I\otimes T_P(\sigma) + Q_P(\sigma)I.
+\]
+On $s\ge 2$ fresh copies of an unknown state $\rho$, let $\overline{U}$
+be the average of $U$ over all $\binom{s}{2}$ unordered pairs of slots.
+Then $\Tr(\overline{U}\rho^{\otimes s})=q:=Q_P(\rho-\sigma)$ and
+\begin{equation}\label{eq:wswap-var}
+  \operatorname{Var}_{\rho^{\otimes s}}(\overline{U})
+  \ \le\ C_6\Big(\frac{N^2}{s^2}+\frac{Nq}{s}\Big).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Contracting one slot of $W$ against $\rho$ produces $T_P(\rho)$, so
+$\Tr(U(\rho\otimes\rho))=Q_P(\rho)-2\Tr(\rho T_P(\sigma))+Q_P(\sigma)
+=Q_P(\rho-\sigma)=q$. Expanding $\operatorname{Var}(\overline{U})$ over
+ordered pairs of unordered pairs of slots: disjoint pairs contribute
+zero covariance; the $\binom{s}{2}$ equal pairs each have
+$\|U\|_\op\le 4cN$, contributing at most $16c^2N^2/\binom{s}{2}$; and
+for any two pairs sharing one slot (say $(1,2)$ and $(2,3)$),
+contracting slots $1$ and $3$ against $\rho$ leaves
+$D=T_P(\rho-\sigma)+c_0 I$ (with $c_0=Q_P(\sigma)-\Tr(\rho T_P(\sigma))$)
+in slot $2$ on both factors, yielding covariance
+$\Tr(\rho D^2)-(\Tr\rho D)^2=\operatorname{Var}_\rho(T_P(\rho-\sigma))
+\le\Tr(T_P(\rho-\sigma)^2)\le cN Q_P(\rho-\sigma)=cNq$ by
+$T_P(X)\preceq cN\cdot\text{norm}$ (explicitly, in the eigenbasis of $P$,
+$4/(p_i+p_j)^2\le cN\cdot 2/(p_i+p_j)$). Weighting by the
+$2(s-2)\binom{s}{2}$ overlapping pairs divided by $\binom{s}{2}^2$ gives
+\eqref{eq:wswap-var}.
+\end{proof}
+
+\begin{proof}[Proof of the upper bounds in Theorem~\ref{thm:endpoint}]
+Take $\varepsilon=b$ for trace distance or $\varepsilon=1-\sqrt{g}$ for
+squared fidelity (since $D(\rho,\sigma)\ge 1-\sqrt{F(\rho,\sigma)}$
+by Fuchs--van de Graaf, and $F_K=1$ implies $D_K=0$ by closure). Given
+any finite prior on the promise sets, train the adaptive metric sequence
+above on its yes-conditional prior (always rejecting if the yes prior is
+empty, and returning an arbitrary free state on null histories), and
+validate the resulting candidate $\sigma\in K$ on $s=\ceil{C_7 N/\varepsilon^2}$
+fresh copies using Lemma~\ref{lem:wswap} with acceptance threshold
+$2\varepsilon^2$. On yes inputs with $q\le\varepsilon^2$, Chebyshev's
+inequality bounds rejection probability by $1/20$; on every no input,
+\eqref{eq:QP-dom} forces $q=Q_P(\rho-\sigma)\ge 4D(\rho,\sigma)^2\ge
+4\varepsilon^2$ for every $\sigma\in K$, so the threshold margin is at
+least $q/2$ and~\eqref{eq:wswap-var} bounds false acceptance by $1/20$.
+Hence every finite prior admits a joint POVM on a common budget
+$O(NH/\varepsilon^4)$ copies with Bayes error at most $1/10$. For every
+finite subset of the promise sets, von Neumann minimax produces a single
+effect $0\preceq E\preceq I$ with worst-case error $\le 1/10$; since the
+effect interval $\{0\preceq E\preceq I\}$ in finite dimension is compact
+and each constraint is closed, the finite intersection property yields a
+single worst-case test for the full promise sets. Plugging in
+$H=O_\chi(u+v)$ ($N=uv$), $H=O(n^2)$ ($N=2^n$), and $H=O(n^2\ln(n+1))$
+($N=2^n$) proves all upper bounds of Theorem~\ref{thm:endpoint}.
+\end{proof}
+
+\section{Positive matrix moment matching and hidden-direction ensembles}\label{sec:cone}
+
+We now build our general lower-bound engine. Call the nonnegative scalar
+multiples of $K$ (including $0$) the \emph{free cone}.
+
+\begin{lemma}[Positive matrix moment matching inside a cone]\label{lem:cone-moment}
+Fix a finite-dimensional real vector space $\mathcal{V}$ of Hermitian
+matrices in which the closed free cone $\mathcal{K}\subseteq\mathcal{V}$
+has nonempty interior. Let $\mu_+$ be a probability measure supported on
+a bounded subset of $\mathcal{K}$ and $\mu_-$ a probability measure
+supported on a bounded subset of positive semidefinite matrices in
+$\mathcal{V}$, sharing the same first moment
+$\int X\,d\mu_+(X)=\int X\,d\mu_-(X)$ of trace $1$. Then for every
+$\eta\in(0,1/10)$ and every integer $h\ge 2$, there exist probability
+laws of random positive semidefinite matrices $X_+,X_-$ in $\mathcal{V}$
+such that
+\begin{equation}\label{eq:moment-match}
+  \E\big[X_+^{\otimes j}\big]\ =\ \E\big[X_-^{\otimes j}\big]
+  \qquad (0\le j\le h),
+  \qquad
+  0\ \le\ \Tr(X_\pm)\ \le\ R\ =\ C_\eta h^2.
+\end{equation}
+Moreover, each of $X_+,X_-$ equals the original law $\mu_\pm$ with the
+same probability $1/(1+m)$ where $0\le m\le\eta$, and otherwise draws a
+correction inside the free cone $\mathcal{K}$ with unconditional
+expected trace at most $\eta$. In particular, $X_+$ is supported
+entirely inside $\mathcal{K}$ and $\E\Tr(X_\pm)\le 1+\eta$.
+\end{lemma}
+
+\begin{proof}
+Consider the real vector space $\mathcal{P}_h$ of polynomials of total
+degree at most $h$ on $\mathcal{V}$, and define the linear functional
+$L(P)=\int P\,d(\mu_--\mu_+)$, which vanishes on all affine functions by
+equality of first moments. Let $\mathcal{K}_R=\{X\in\mathcal{K}:
+\Tr(X)\le R\}$ and norm $\mathcal{P}_h$ by
+$\|P\|=\sup_{X\in\mathcal{K}_R}|P(X)|/(1+\Tr(X))$ (a genuine norm
+because $\mathcal{K}$ has nonempty interior). Assume $\|P\|\le 1$.
+
+Fix a closed Euclidean ball $B_0\subseteq\mathcal{K}$ of positive radius
+contained in $\{\Tr(X)\le 1\}$. For any $Y\in B_0$, the univariate
+polynomial $Q(t)=(P(tY)-P(0))/t$ has degree at most $h-1$ and satisfies
+$|Q(t)|\le (2+t)/t\le 3$ on $[1,R]$. By Markov's polynomial inequality
+on $[0,R]$, $\|Q'\|_{L^\infty([0,R])}\le (2h^2/R)\|Q\|_{L^\infty([0,R])}$.
+Comparing any point in $[0,1]$ to $t=1$ gives
+$\|Q\|_\infty\le 3+(2h^2/R)\|Q\|_\infty$, so $\|Q\|_\infty\le 6$ whenever
+$R\ge 4h^2$. Iterating Markov's inequality on successive derivatives at
+$t=0$ bounds the $j$-th homogeneous part $P_j$ of $P$ on $B_0$ by
+\[
+  |P_j(Y)|\ \le\ 6\,\frac{(2h^2/R)^{j-1}}{(j-1)!}
+  \qquad (j\ge 1,\ Y\in B_0).
+\]
+Now let $X$ lie in the bounded supports of $\mu_\pm$, and restrict $P_j$
+to the affine line through the center $Y_0$ of $B_0$ and $X$
+(parameterized so $Y_0$ is at $0$ and $X$ is at $1$). A uniform interval
+$[-s,s]$ ($s>0$ depending only on $B_0$ and the original support bound)
+stays inside $B_0$. Lagrange interpolation at the $j+1$ equally spaced
+nodes in $[-s,s]$ has $i$-th denominator $(2s/j)^j i!(j-i)!$ and
+numerator at most $(1+s)^j$, so the sum of absolute interpolation
+weights is at most $((1+s)j/s)^j/j!\le (e(1+s)/s)^j=C^j$. Hence
+$|P_j(X)|\le 6C^j(2h^2/R)^{j-1}/(j-1)!$. Since $L$ kills $P_0$ and $P_1$,
+summing $j\ge 2$ yields $|L(P)|\le 12C(e^{2Ch^2/R}-1)\le\eta$ for
+$R=C_\eta h^2$ sufficiently large.
+
+In the dual space $\mathcal{P}_h^*$, the unit ball of $\|\cdot\|^*$ is
+the compact symmetric convex hull of the normalized point evaluations
+$\pm\mathrm{ev}_X/(1+\Tr(X))$ ($X\in\mathcal{K}_R$). Representing
+$L/\eta$ as a finite convex combination and absorbing denominators gives
+a finite signed measure $\nu=\nu^+-\nu^-$ supported on $\mathcal{K}_R$
+with $\int(1+\Tr(X))\,d|\nu|\le\eta$ and $\int P\,d\nu=L(P)$ for all
+$P\in\mathcal{P}_h$. Testing on $P\equiv 1$ gives
+$\nu^+(\mathcal{K}_R)-\nu^-(\mathcal{K}_R)=L(1)=0$, so both positive
+parts share the same total mass $m\le\eta/2$. Setting
+$X_+\sim(\mu_++\nu^+)/(1+m)$ and $X_-\sim(\mu_-+\nu^-)/(1+m)$ matches
+all real-coordinate monomials through degree $h$, hence all complex
+tensor entries in~\eqref{eq:moment-match}.
+\end{proof}
+
+\subsection{Free cores and the common-reserve replacement lemma}\label{sec:reserve}
+
+To apply Lemma~\ref{lem:cone-moment} to each endpoint family in
+Theorem~\ref{thm:endpoint}, we choose a \emph{fixed} finite core before
+sending the ambient system size to infinity, carrying a free maximally
+mixed state $\tau_{\mathrm{core}}$ (taken as $\mu_+$) and a Haar-symmetrized
+pure resource state $\ket{\psi}\bra{\psi}$ (taken as $\mu_-$) whose
+squared overlap with every core free ray is at most an arbitrarily small
+prescribed $\delta>0$:
+\begin{itemize}
+  \item \emph{$\SEP$/Schmidt $\chi$:} An $r\times r$ bipartite core with
+        a maximally entangled state $\ket{\psi}$ randomized by local
+        unitaries; by Schmidt truncation, $\delta=\chi/r$, and product
+        projectors span all Hermitians by polarization, so $\SEP$ has
+        nonempty interior.
+  \item \emph{$\STAB$:} A $k$-qubit core with the Clifford group; Pauli
+        eigenbases span all Hermitians and depolarize under Clifford
+        twirling.
+  \item \emph{$\FG$:} The even-parity sector of $k$ modes with
+        $\mathrm{Spin}(2k)$; pairing the indices of any even Majorana
+        monomial and its complement separately diagonalizes it in a
+        Gaussian occupation basis, so Gaussian projectors span all
+        even-sector Hermitians and even monomials (being spin unitaries
+        up to phase) act irreducibly and depolarize.
+\end{itemize}
+In the last two cases, a Haar unit vector in core dimension $N_0$ has
+squared overlap $\ge x$ with a fixed ray with probability $(1-x)^{N_0-1}$,
+so a union bound over all stabilizer rays or a $\delta/4$-net of
+fermionic Gaussian rays produces $\ket{\psi}$ with overlap $\le\delta$
+for sufficiently large fixed $k$. Moreover, embedding each core into the
+ambient space by local isometries or vacuum padding preserves freeness,
+and the normalized projection of any ambient free ray onto the core (when
+nonzero) remains a core free ray: local projections preserve Schmidt rank;
+vacuum $Z$-postselection updates stabilizer generators cleanly; and for
+an even Gaussian ray with nonzero projection onto the retained modes,
+flipping an occupied retained pattern to vacuum puts the ray in the
+skew-exponential chart $\propto\exp(\sum_{i<j}B_{ij}a_i^\dagger a_j^\dagger)\ket{0}$
+(whose annihilation block must be invertible since a pure-creation
+annihilator would kill the nonzero vacuum component), where vacuum
+postselection simply restricts $B$, while odd rays project to zero onto
+the even core.
+
+Now let $N$ be the working Hilbert dimension ($N=uv$ for $\SEP$,
+$N=2^n$ for $\STAB$, and $N=2^{n-1}$ for the even sector of $\FG$) and
+$\tau=I/N$. Draw $M=\floor{\kappa N}$ independent random isometric
+embeddings $V_1,\dots,V_M$ of the core (via Haar local unitaries,
+uniform Cliffords, or Haar spin rotations) and independent copies
+$X_1,\dots,X_M$ of $X_+$ (on the plus ensemble) or $X_-$ (on the minus
+ensemble). Set $Y_i=V_i X_i V_i^*$, $Z_i=Y_i-\Tr(Y_i)\tau$, and
+$\lambda=(1-4\eta)/M$, and form
+\begin{equation}\label{eq:ensemble-def}
+  \rho\ =\ \tau + \lambda\sum_{i=1}^M Z_i,
+\end{equation}
+replacing $\rho$ by the fallback state $\tau$ whenever
+$\lambda\sum_{i=1}^M\Tr(Y_i)>1-\eta$. Because $\E\Tr(Y_i)\le 1+\eta$ and
+$(1-4\eta)(1+\eta)\le 1-3\eta$, Hoeffding's inequality bounds the
+fallback probability (uniformly across all hybrids replacing atoms one by
+one) by $\exp(-c_\eta M/R^2)$. Every state $\rho$ is positive
+semidefinite, and on the plus side of the endpoint construction every
+$\rho$ lies in the free hull $K$.
+
+\begin{lemma}[Common-reserve hybrid replacement]\label{lem:reserve}
+Let $\Omega_\pm=\E_\pm[\rho^{\otimes t}]$ for $t$ copies of the random
+state~\eqref{eq:ensemble-def}, and let $V,V'$ be two independent draws
+of the random embedding isometry. Define
+\[
+  Z_*\ =\ \|V^*V'\|_\op^2,
+  \qquad
+  B\ =\ R^2(Z_*+1/N),
+  \qquad
+  w\ =\ \frac{tN\lambda^2}{\eta}.
+\]
+Then whenever $\lambda R\le\eta$,
+\begin{equation}\label{eq:reserve-bound}
+  D(\Omega_+,\Omega_-)
+  \ \le\ M\left[e^{-c_\eta M/R^2}
+         +\left(\E_{V,V'}\sum_{j>h}\frac{(wB)^j}{j!}\right)^{1/2}\right].
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Replace one atom law $X_i$ from plus to minus at a time, conditioning on
+all other atoms. Let $d=\lambda\sum_{l\ne i}\Tr(Y_l)$. By Hoeffding,
+$\Pr(d>1-2\eta)\le e^{-c_\eta M/R^2}$ (where trace distance is at most
+$1$). On the good event $d\le 1-2\eta$, since $\lambda\Tr(Y_i)\le\lambda
+R\le\eta$, the fallback is never triggered under either replacement law,
+and we decompose
+\[
+  \rho\ =\ (1-\eta)\sigma_{\mathrm{fix}} + \eta\big(\tau+(\lambda/\eta)Z_i\big),
+\]
+where $\sigma_{\mathrm{fix}}=(1-\eta)^{-1}((1-\eta-d)\tau+\lambda
+\sum_{l\ne i}Y_l)$ is a fixed positive state independent of $X_i,V_i$,
+and $\tau+(\lambda/\eta)Z_i$ is a genuine state of trace $1$. Expanding
+$\rho^{\otimes t}$ reveals a random subset of $s\sim\mathrm{Bin}(t,\eta)$
+variable slots (revealing the subset can only increase trace distance).
+
+Conditioned on $s$, let $A_s$ be the difference of the two averaged
+variable-slot $s$-copy states. By Hilbert--Schmidt Cauchy--Schwarz,
+$D_s=\|A_s\|_1/2\le\frac{1}{2}\sqrt{N^s\Tr(A_s^2)}$. Expanding
+$N^s\Tr(A_s^2)$ yields the signed double expectation (with $\mu_+-\mu_-$
+in each variable) of $(1+N(\lambda/\eta)^2\Tr(ZZ'))^s$, since $\Tr(Z)=0$.
+Conditioned on $(V,V')$, Lemma~\ref{lem:cone-moment} annihilates every
+degree $j\le h$ by linearity of centering and embedding. Positivity
+gives $|\Tr(ZZ')|=|\Tr(YY')-\Tr(Y)\Tr(Y')/N|\le R^2(Z_*+1/N)=B$.
+Bounding the four unsigned sign combinations (compensating the factor
+$1/4$ from $(1/2)^2$), applying Jensen to move $\E_s$ inside the square
+root, and using the exact binomial identity
+$\E_s\binom{s}{j}[N(\lambda/\eta)^2]^j=\binom{t}{j}(N\lambda^2/\eta)^j
+\le w^j/j!$ proves~\eqref{eq:reserve-bound} after summing the $M$
+hybrid steps.
+\end{proof}
+
+\section{Sharp endpoint lower bounds}\label{sec:lower-endpoint}
+
+Set $H=v$ for $\SEP$/Schmidt on $\C^u\otimes\C^v$ ($u\le v$), $H=n^2$
+for $\STAB$, and $H=n^2\ln(n+1)$ for $\FG$. We derive the exponential
+moment bounds on $Z_*$ for all three symmetry groups, prove
+indistinguishability, and construct the uniform whole-hull witness.
+
+\subsection{Orbit overlap moments}\label{sec:orbits}
+
+In the qubit and fermionic cores, every core basis column is an ambient
+free ray, so $Z_*=\|V^*V'\|_\op^2\le\|V^*V'\|_2^2$ is bounded by a fixed
+finite sum of squared free-ray overlaps $U=|\braket{s_0}{g s_0}|^2$.
+
+\begin{lemma}[Orbit overlap tails and tilted moments]\label{lem:orbits}
+There exists an absolute constant $\beta>0$ (and constants $C_p$
+depending on $p$ and the fixed core) such that:
+\begin{enumerate}
+  \item For $\STAB$ ($H=n^2$, $N=2^n$) and $\FG$ ($H=n^2\ln(n+1)$,
+        $N=2^{n-1}$), every fixed $A,c>0$ satisfies
+        $\Pr(U>c n^{-A})\le e^{-c_0 H}$ for an absolute $c_0>0$ and
+        large $n$, and for every fixed integer $p\ge 0$,
+        \begin{equation}\label{eq:stab-fg-tilt}
+          \E\big[(Z_*+1/N)^p e^{\beta H(Z_*+1/N)}\big]
+          \ \le\ C_p(n+1)^{C_p}N^{-p}.
+        \end{equation}
+  \item For $\SEP$ and fixed Schmidt number $\chi$ on $\C^u\otimes\C^v$
+        ($u\le v$, $N=uv$), writing $Z_*=W_u W_v$ for independent local
+        subspace squared operator overlaps, every fixed integer $p\ge 0$
+        satisfies
+        \begin{equation}\label{eq:sep-tilt}
+          \E\big[(Z_*+1/N)^p e^{\beta v(Z_*+1/N)}\big]
+          \ \le\ C_p N^{-p},
+        \end{equation}
+        and the squared overlap of any fixed Schmidt-rank-$\chi$ ray
+        with a random core maximally entangled signal is at most
+        $(\chi/r)W_u W_v$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{$\STAB$.} Expanding two stabilizer rank-$1$ projectors in the
+Pauli basis gives $U\le 2^{j-n}$, where $j$ is the intersection
+dimension of their unsigned Lagrangian subspaces in $\mathbb{F}_2^{2n}$.
+By Clifford transitivity, counting isotropic vectors and quotienting by
+perpendiculars shows there are $\prod_{i=1}^n(2^i+1)$ Lagrangians, and a
+fixed $s$-subspace of the reference Lagrangian lies in a fraction
+$1/\prod_{i=n-s+1}^n(2^i+1)$ of them. The reference contains at most
+$C 2^{s(n-s)}$ subspaces of dimension $s$, so
+$\Pr(j\ge s)\le C 2^{-s(s+1)/2}$. For $U>c n^{-A}$ we need
+$j\ge n-O_A(\log n)$, giving $\Pr(U>cn^{-A})\le e^{-c_0 n^2}$ and fixed
+moments $\E U^p=O_p(2^{-pn})$.
+
+\emph{$\FG$.} Rotate the fixed even Gaussian ray to vacuum. Under a Haar
+spin rotation, the probability of finding vacuum on mode~$1$ is
+$(1+x)/2$, where $x$ is one entry of the random orthogonal complex
+structure $J$ in $\R^{2n}$. By invariance under the stabilizer of the
+first coordinate, the image vector is uniform on the sphere in the
+$(2n-1)$-dimensional orthogonal complement, so $x$ has density
+proportional to $(1-x^2)^{n-2}$, meaning $(1+x)/2\sim\mathrm{Beta}(n-1,n-1)$.
+Conditioned on this value, the normalized postselected state on the
+remaining $n-1$ modes is even Gaussian (Section~\ref{sec:reserve}) and
+invariant under $\mathrm{Spin}(2n-2)$, hence Haar distributed. Induction
+(with $1$ even mode deterministic) proves that $U$ has the exact law
+$\prod_{j=1}^{n-1}B_j$ of independent $B_j\sim\mathrm{Beta}(j,j)$. Thus
+for every integer $p\ge 1$,
+\[
+  \E U^p
+  \ =\ \prod_{j=1}^{n-1}\prod_{i=0}^{p-1}\frac{j+i}{2j+i}
+  \ =\ \prod_{j=1}^{n-1}\prod_{i=j}^{2j-1}\frac{i}{p+i}
+  \ \le\ \left(\frac{2n}{p}\right)^{n(n-1)/2}.
+\]
+(Note that this matches the inverse Weyl dimension of the $p$-th Cartan
+power of the half-spin representation!) For fixed $p$, factoring $2^{-p}$
+per mode leaves $\E U^p\le N^{-p}(n+1)^{C_p}$; taking $p=\ceil{n^{3/2}}$
+in Markov's inequality yields
+$\Pr(U>cn^{-A})\le\exp(-\frac{1}{4}n^2\ln n+O(n^2)+O_{A,c}(n^{3/2}\ln n))
+\le e^{-c_0 H}$. Splitting $Z_*$ at $n^{-4}$ (using $Z_*\le 1$ above and
+fixed moments below) yields~\eqref{eq:stab-fg-tilt} for $\beta<c_0/2$.
+
+\emph{$\SEP$/Schmidt.} For a fixed bounded-rank subspace in $\C^j$
+against a Haar-rotated copy, a $1/4$-net on both unit spheres captures
+half the operator norm in a scalar inner product, whose squared tail is
+$(1-x)^{j-1}$, yielding $\Pr(W_j>x)\le C e^{-c j x}$ ($0\le x\le 1$)
+with universal $c>0$. Because $V=V_A\otimes V_B$ is a product,
+$Z_*=W_u W_v$ with independent factors; bounding $Z_*\le W_v$ inside the
+exponential and integrating both tails proves~\eqref{eq:sep-tilt}. For a
+fixed Schmidt-rank-$\chi$ query $\ket{\phi}$ with local support
+projections $P_A,P_B$, the projected maximally entangled core matrix has
+operator norm at most $\sqrt{W_u W_v/r}$ while the query matrix has
+trace norm at most $\sqrt{\chi}$, giving squared overlap at most
+$(\chi/r)W_u W_v$.
+\end{proof}
+
+\subsection{Indistinguishability and uniform whole-hull separation}\label{sec:hull-sep}
+
+\begin{proof}[Proof of the lower bounds in Theorem~\ref{thm:endpoint}]
+\emph{Indistinguishability.}
+In Lemma~\ref{lem:reserve}, choose $c>0$ small enough that $w R^2\le\beta H$
+whenever $t\le c NH$ (for fixed $h$). Using
+$\sum_{j>h}x^j/j!\le x^{h+1}e^x/(h+1)!$:
+\begin{itemize}
+  \item For $\STAB$ and $\FG$, take $h=2$; by~\eqref{eq:stab-fg-tilt},
+        $D(\Omega_+,\Omega_-)\le O(N\operatorname{poly}(n)N^{-3/2})+o(1)=o(1)$.
+  \item For $\SEP$/Schmidt with $u\ge v^\gamma$, fix $h$ so that
+        $(h+1)/2>1+1/\gamma$ (e.g.\ $h=4$ when $u=v$); by
+        \eqref{eq:sep-tilt}, $D(\Omega_+,\Omega_-)\le O(uv\,u^{-(h+1)/2})+o(1)=o(1)$.
+  \item For general unbalanced $u\le v$, set $h=\ceil{10\log_2 N}$ so
+        $R=O(\log^2 N)$, choose $t\le c NH/\log^4 N$ so $2wR^2\le\beta H$,
+        and bound $\sum_{j>h}x^j/j!\le 2^{-h}e^{2x}$; then
+        \eqref{eq:sep-tilt} with $p=0$ gives $D(\Omega_+,\Omega_-)=o(1)$.
+\end{itemize}
+
+\emph{Whole-hull separation.}
+Fix $\zeta>0$ such that $1-2\zeta>b$ or $4\zeta<g$. We construct a
+random effect $0\preceq W\preceq I$ (depending on the minus draw $\rho$)
+satisfying, with probability $1-o(1)$,
+\begin{equation}\label{eq:witness-sep}
+  \Tr(W\rho)\ \ge\ 1-\zeta,
+  \qquad
+  \sup_{\sigma\in K}\Tr(W\sigma)\ \le\ \zeta.
+\end{equation}
+By data processing for the binary measurement $\{W,I-W\}$,
+\eqref{eq:witness-sep} implies $D_K(\rho)\ge 1-2\zeta>b$ and
+$F_K(\rho)\le(\sqrt{(1-\zeta)\zeta}+\sqrt{\zeta(1-\zeta)})^2\le 4\zeta<g$
+(extending $W$ by zero on the odd sector for $\FG$).
+
+Set $\eta<\zeta/20$ and $a_0=\zeta/4$. Let $S$ be the sum of the
+uncorrected rank-$1$ signal projectors in the minus draw, and define the
+contraction $W=S(S+a_0 I)^{-1}$ (which tolerates nonorthogonal signals).
+With probability $1-o(1)$, the fallback is unused and at least
+$(1-2\eta)M$ uncorrected signals occur by Hoeffding. Because
+$s/(s+a_0)=1-a_0/(s+a_0)\ge 1-a_0$ on positive eigenvalues,
+$\Tr(WS)=\sum_i s_i^2/(s_i+a_0)\ge\Tr(S)-a_0 M$, whence
+\[
+  \Tr(W\rho)\ \ge\ \lambda\Tr(WS)
+  \ \ge\ (1-4\eta)(1-2\eta-a_0)\ >\ 1-\zeta.
+\]
+
+Now take a trace-distance net $\mathcal{N}$ of the free pure rays at
+radius $\zeta/2$, of cardinality $|\mathcal{N}|\le\exp(C_\zeta H)$
+(using Section~\ref{sec:coarse} for $\STAB$ and $\FG$, and a
+constant-precision net of local Schmidt frames and coefficients of log
+size $O_{\chi,\zeta}(u+v)$ for fixed Schmidt number $\chi$). Because
+$0\preceq W\preceq I$ is a contraction, if $\bra{s}W\ket{s}\le\zeta/2$
+for every $s\in\mathcal{N}$, then $\Tr(W\sigma)\le\zeta$ for all
+$\sigma\in K$ by continuity and convexity. Since $W\preceq S/a_0$, it
+suffices to bound $\bra{s}S\ket{s}\le a_0\zeta/2$ for all
+$s\in\mathcal{N}$.
+
+Choose $L>0$ with $La_0\zeta/2>C_\zeta+2$. For a fixed net point $s$,
+let $X$ be its squared overlap with one random signal (zero on
+correction draws). Choose the fixed core size sufficiently large that
+\begin{equation}\label{eq:tilt-core}
+  \E\big[e^{LHX}\big]\ \le\ 1+\frac{C_L H}{N}.
+\end{equation}
+For $\STAB$ and $\FG$, $X\le\delta$ and $\Pr(X>n^{-4})\le e^{-c_0 H}$ by
+Lemma~\ref{lem:orbits}; taking $L\delta<c_0/2$ makes the upper tail
+negligible while $e^y\le 1+2y$ and $\E X\le 1/N$ control the small part.
+For $\SEP$/Schmidt, taking $L\chi/r<\beta$ and using $e^y-1\le ye^y$
+with~\eqref{eq:sep-tilt} ($p=1$) establishes~\eqref{eq:tilt-core}.
+Finally pick $\kappa>0$ small enough that $\kappa C_L<1$. By
+independence across the $M=\floor{\kappa N}$ signals, exponential
+Markov, and a union bound over $\mathcal{N}$,
+\[
+  \Pr\big(\exists s\in\mathcal{N}:\bra{s}S\ket{s}>a_0\zeta/2\big)
+  \ \le\ \exp\big((C_\zeta - La_0\zeta/2 + \kappa C_L)H\big)
+  \ \le\ e^{-H}\ =\ o(1).
+\]
+Thus every minus draw satisfies the far promise with probability
+$1-o(1)$, while every plus draw lies in $K$. Any successful worst-case
+tester would distinguish $\Omega_+$ from $\Omega_-$ with acceptance gap
+at least $1/3-o(1)$, contradicting $D(\Omega_+,\Omega_-)=o(1)$.
+\end{proof}
+
+\section{Interior thresholds and one-mode bosonic obstruction}\label{sec:interior-boson}
+
+\subsection{Proof of Theorem~\ref{thm:interior}}\label{sec:interior-proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:interior}]
+\emph{Upper bound.}
+Applying O'Donnell--Wright quantum tomography~\cite{ODonnellWright} with
+$O(N^2/\tau_0^2)$ copies yields an estimate $\widehat\rho$ with
+$D(\rho,\widehat\rho)\le\tau_0$ with probability $\ge 2/3$. Optimizing
+over the known hull $K_N$ (with unbounded computation) changes $D_K$ by
+at most $\tau_0$ and $F_K$ by at most $2\sqrt{2\tau_0}$ (via purifications
+and the triangle inequality), giving $O(N^2)$ copies for any fixed gap.
+
+\emph{Lower bound.}
+Work inside the $N$-dimensional subspace $V_N$ where $\tau=I/N\in K_N$.
+Choose $\varepsilon_0,\zeta>0$ so that $\varepsilon_0<a$ (or
+$(1-\varepsilon_0)^2>f$) on the yes side and $1-2\zeta>b$ (or
+$4\zeta<g$) on the no side. Apply Lemma~\ref{lem:cone-moment} in the
+one-dimensional scalar cone $\R_+$ to
+\[
+  \mu_+\ =\ \delta_1,
+  \qquad
+  \mu_-\ =\ (1-1/B_0)\delta_0 + B_0^{-1}\delta_{B_0}.
+\]
+Embed $M=\floor{\kappa N}$ independent draws using independent Haar unit
+vectors in $V_N$ in~\eqref{eq:ensemble-def}, selecting in order: a
+\emph{large} fixed $\kappa$, then a large fixed $B_0>16\kappa/\zeta$,
+then small fixed $\eta$, and finally $h=\ceil{10\log_2 N}$ so
+$R=O(\log^2 N)$. Because a squared Haar overlap $Z_*$ has beta tail
+$\Pr(Z_*>x)=(1-x)^{N-1}$, $\E e^{\beta N(Z_*+1/N)}=O(1)$ for small
+absolute $\beta>0$. Exactly as in Section~\ref{sec:hull-sep},
+Lemma~\ref{lem:reserve} yields $D(\Omega_+,\Omega_-)=o(1)$ at
+$t\le c N^2/\log^4 N$.
+
+On the plus side, compare $\rho$ to the unweighted empirical mean of the
+$M$ Haar projectors $P_i$: its expected squared Hilbert--Schmidt
+distance to $\tau$ is $(1-1/N)/M$, so its expected trace distance to
+$\tau$ is at most $\sqrt{N/M}/2$. Since $\E|X_+-1|\le 2\eta$ (and
+fallback only reduces distance to $\tau$),
+\[
+  \E D(\rho,\tau)
+  \ \le\ \frac{1}{2}\sqrt{\frac{N}{M}} + 4\eta + \E|X_+-1|
+  \ \le\ \frac{1}{2\sqrt{\kappa}} + 6\eta.
+\]
+Choosing $\kappa$ large and $\eta$ small ensures $D_K(\rho)\le
+D(\rho,\tau)\le\varepsilon_0$ (hence $F_K(\rho)\ge(1-\varepsilon_0)^2$)
+except with probability at most $1/100$.
+
+On the minus side, the uncorrected spikes (each of weight $B_0$ and
+probability $1/(B_0(1+m))$) have expected weighted trace
+$(1-4\eta)/(1+m)\ge 1-5\eta$. By concentration at fixed $B_0$, with
+probability $1-o(1)$ the fallback is unused, the spike trace
+contribution is at least $1-7\eta>1-\zeta$, and their count is at most
+$2M/B_0\le\zeta N/8$. Let $W$ be the orthogonal projector onto the span
+of these spikes, which is Haar distributed conditional on its rank
+$r_{\mathrm{sp}}\le\zeta N/8$. For any fixed unit vector $u$,
+$\bra{u}W\ket{u}$ has the law $A/T$ where $T$ is a sum of $N$
+independent mean-$1$ exponentials and $A$ is a partial sum of at most
+$\zeta N/8$ of them. The event $A/T>\zeta/2$ implies either $T<N/2$
+(probability $\le(e^{1/2}/2)^N$) or $A>\zeta N/4$ (probability
+$\le\exp(-(1-\ln 2)\zeta N/8)$), so $\Pr(\bra{u}W\ket{u}>\zeta/2)\le
+e^{-c_\zeta N}$ (also for vectors of norm $\le 1$). Union bounding over
+the assumed $\exp(o(N))$ net at vector radius $\zeta/8$ (since quadratic
+forms are $2$-Lipschitz on the unit ball) yields~\eqref{eq:witness-sep}
+with probability $1-o(1)$. Since $1/100+o(1)$ leaves a constant
+acceptance gap, any tester requires $\Omega(N^2/\log^4 N)$ copies.
+\end{proof}
+
+\subsection{One bosonic mode without an energy cutoff}\label{sec:boson}
+
+Work on one bosonic mode in the Bargmann representation with orthonormal
+Fock basis $z^j/\sqrt{j!}$ ($j\ge 0$). Every normalized pure Gaussian
+state has Bargmann function $s(z)=c\exp(az^2/2+bz)$ with $|a|<1$ and
+$b\in\C$. Let $P_N$ be the projection onto occupations $\{0,\dots,N-1\}$,
+and let $C_N=P_N a^\dagger P_N$ denote the compressed creation operator
+on the $N$-dimensional head (shifting $\ket{j}\mapsto\sqrt{j+1}\ket{j+1}$
+for $0\le j\le N-2$ and annihilating $\ket{N-1}$).
+
+\begin{lemma}[Polynomial covering number of compressed one-mode Gaussians]\label{lem:boson-net}
+For every fixed radius $\delta>0$, the compressed set
+$\{P_N\ket{s} : \ket{s}\text{ pure Gaussian}\}$ admits a vector-norm
+$\delta$-net of size $\operatorname{poly}_\delta(N)$.
+\end{lemma}
+
+\begin{proof}
+Every normalized Bargmann function satisfies $|s(z)|\le e^{|z|^2/2}$ by
+Cauchy--Schwarz. If $|b|\ge 8N$, pick $z$ with $|z|=|b|/2$ and
+$bz=|b|^2/2$; then $\Re(az^2/2+bz)\ge -|b|^2/8+|b|^2/2=3|b|^2/8$, so
+$|c|\le e^{-|b|^2/4}$. By Cauchy's coefficient estimate on the unit
+circle, every retained coefficient $j<N$ obeys
+$|c_j|\le\sqrt{N!}\exp(-|b|^2/4+|b|+1/2)$, so $\|P_N s\|\le\delta/4$
+uniformly for large $N$.
+
+On the bounded convex disk $\{|a|<1,\,|b|<8N\}$, set
+$w(a,b)=P_N\exp(az^2/2+bz)$. Since $w_0=1$, we have $\|w\|\ge 1$ all the
+way to the formal boundary $|a|=1$. Differentiating the power series
+term by term yields $\partial_b w=C_N w$ and $\partial_a w=\frac{1}{2}C_N^2 w$,
+where $\|C_N\|_\op=\sqrt{N-1}$ and $\|C_N^2\|_\op=\sqrt{(N-1)(N-2)}$ for
+$N\ge 2$ (both vanish at $N=1$; note that retaining the left projection
+$P_N$ in $C_N$ is essential, as the untruncated $(a^\dagger)^2\ket{N-1}$
+has norm $\sqrt{N(N+1)}>N$). Because the differential of normalization
+$w\mapsto w/\|w\|$ has norm $1/\|w\|$, the normalized head vector
+$w/\|w\|$ has global Lipschitz constant $O(N)$ along segments in the
+convex parameter disks. Gridding $a$, $b$, and the scalar $c\|w\|$
+(which lies in the unit disk since $\|P_N s\|\le 1$) produces a
+$\delta$-net of size $\operatorname{poly}_\delta(N)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:endpoint}(4) and the bosonic case of Theorem~\ref{thm:interior}]
+Let $\sigma_N$ be the uniform mixture of coherent-state projectors
+$\ket{z}\bra{z}$ over the disk $|z|^2\le R_0=(1+\theta)N$ ($0<\theta<1$).
+By continuity on compact disks, $\sigma_N$ belongs to the trace-norm
+closed bosonic Gaussian hull $K$. In the Fock basis, $\sigma_N$ is
+diagonal with weights $p_j=R_0^{-1}\int_0^{R_0}(e^{-x}x^j/j!)\,dx$.
+For every $j<N$, the incomplete gamma integral is the CDF of a sum of
+$j+1\le N$ unit exponentials at $(1+\theta)N$, hence at least
+$1-e^{-c_\theta N}$. For any fixed $\eta'>0$, choosing $\theta>0$ small
+gives, for all large $N$,
+\begin{equation}\label{eq:boson-channel}
+  \sigma_N\ =\ (1-\eta')\frac{P_N}{N} + \eta'\omega_N
+\end{equation}
+for a density operator $\omega_N$, inducing the CPTP channel
+$\Phi_N(X)=(1-\eta')X+\eta'\Tr(X)\omega_N$ on head states (with mean
+photon number $O(N)$ since $\sigma_N$ has mean $R_0/2$).
+
+For any fixed endpoint promise, fix $\alpha>0$ small and take
+$N\ge 2/\alpha$ so that $k=\floor{\alpha N}\ge\alpha N/2$. Let $Q$ be a
+Haar random rank-$k$ projector inside the head $P_N\cH$. Comparing
+$\tau=P_N/N$ with the mixture $\Omega=\E[(Q/k)^{\otimes t}]$,
+Hilbert--Schmidt Cauchy--Schwarz gives
+$D(\tau^{\otimes t},\Omega)^2\le\frac{1}{4}(\E[(N\Tr(QQ')/k^2)^t]-1)$
+for independent $Q'$. Fix $Q$, reveal the $k$ orthonormal columns of
+$Q'$ sequentially, and let $S_i$ be their cumulative mass against $Q$.
+The Doob martingale for $S_k$ is $S_i+(k-i)(k-S_i)/(N-i)$, whose $i$-th
+increment is $(N-k)/(N-i)\le 1$ times a centered variable bounded by $1$
+with conditional variance at most $1/(N-i+2)$ (by the Haar second moment
+in dimension $N-i+1$). Using $e^x\le 1+x+x^2$ for $|x|\le 1$ iteratively
+yields $\E e^{u(S_k-k^2/N)}\le e^{u^2 k/(N-k)}$ for $0\le u\le 1$.
+Applying $1+x\le e^x$ with $u=tN/k^2\le 4c_\alpha/\alpha^2$ and choosing
+$c_\alpha>0$ small makes $D(\tau^{\otimes t},\Omega)<1/5$ for all
+$t\le c_\alpha N$.
+
+Now apply the common channel $\Phi_N^{\otimes t}$ to both ensembles:
+on the null side, $\Phi_N(\tau)=\sigma_N\in K$ is \emph{exactly free};
+on the alternative side, $\Tr(Q\Phi_N(Q/k))\ge 1-\eta'$, while
+Lemma~\ref{lem:boson-net} and the Haar projection tail of
+Section~\ref{sec:interior-proof} bound $\sup_{\sigma\in K}\Tr(Q\sigma)\le\zeta$
+with probability $1-o(1)$ when $\alpha$ is small. Hence endpoint testing
+requires $\Omega(N)$ copies (and applying $\Phi_N$ to the interior
+construction of Section~\ref{sec:interior-proof} gives
+$\Omega(N^2/\log^4 N)$ copies for interior promises). Since $N$ is
+arbitrary, no finite uniform copy bound exists even for one mode;
+tensoring with vacuum modes extends the obstruction to any number of
+modes because setting additional Bargmann variables to zero preserves
+one-mode Gaussians.
+\end{proof}
+
+\begin{remark}[Scope of the obstruction]\label{rem:scope}
+Because $K$ contains a faithful full-rank state (such as a thermal state
+even in infinite dimension), no finite-copy POVM can achieve perfect
+completeness with nontrivial soundness. Likewise, the symmetric-subspace
+projection on two copies of a mixed state has probability
+$(1+\Tr\rho^2)/2$, and convexity alone determines neither hardness nor
+easiness: for instance, the full state space on a known subspace $L$ has
+hull fidelity $\Tr(P_L\rho)$, testable in $O((f-g)^{-2})$ copies with no
+rank bound, and an input with known $r$-dimensional support is testable
+in $O(r^2/\Delta^2)$ copies via tomography even when the closest free
+state lies outside that support.
+\end{remark}
+
+\section{Full-range positive fidelity compiler}\label{sec:pos-fid}
+
+We now prove Theorem~\ref{thm:pos-fid} in an arbitrary separable Hilbert
+space $\cH$.
+
+\subsection{Frame reduction and common random purification}\label{sec:frame-pur}
+
+Suppose $\operatorname{rank}(\rho)\le r$ ($r\ge 1$) and fix a
+purification $\ket{v}=\sum_{j=1}^r\ket{v_j}\otimes\ket{j}\in\cH\otimes\C^r$
+(so $\rho=VV^*$ for column map $V\colon\C^r\to\cH$). Extend
+$h(w)=\sup_{s\in S}|\braket{w}{s}|^2$ homogeneously of degree~$2$ with
+$h(0)=0$. For any integer $k\ge 1$, the fidelity to mixtures of at most
+$k$ rays in $S$ satisfies the convex-roof identity (cf.~\cite{SKB})
+\begin{equation}\label{eq:frame-id}
+  F_{K_k}(\rho)
+  \ =\ \sup_{A\in\C^{k\times r},\,A^*A\preceq I}
+       \sum_{i=1}^k h\Big(\sum_{j=1}^r A_{ij}\ket{v_j}\Big).
+\end{equation}
+Indeed, for $\sigma=\sum_{i=1}^k p_i\ket{s_i}\bra{s_i}=WW^*$ with
+$W=[\sqrt{p_i}\ket{s_i}]$, polar decomposition gives
+$\sqrt{F(\rho,\sigma)}=\|W^*V\|_1=\sup_{A^*A\preceq I}\Re\Tr(A^*W^*V)$.
+Absorbing phases into the rows of $A$, maximizing over $\sqrt{p_i}$ by
+Cauchy--Schwarz, squaring, and optimizing the rays $s_i\in S$
+independently yields~\eqref{eq:frame-id} (including when $k<r$). For the
+unrestricted closed convex hull $K$, we may set $k=r^2$: completing any
+finite frame $A$ by adding rows from $(I-A^*A)^{1/2}$ cannot decrease
+the sum, and maximizing the linear objective over squared row lengths at
+fixed row directions over the $r^2$-dimensional Hermitian identity
+constraint attains its maximum at a vertex with at most $r^2$ nonzero
+rows; continuity of fidelity extends the supremum to the trace closure.
+
+\begin{lemma}[Eliminating the common purification reference]\label{lem:pur-elim}
+Let $E$ be any POVM effect acting on $(\cH\otimes\C^r)^{\otimes t}$
+whose acceptance probability on $\ket{v}^{\otimes t}$ satisfies a given
+guarantee uniformly over every $r$-dimensional purification $\ket{v}$ of
+$\rho$. Then there exists a POVM effect $\widetilde{E}$ acting on
+$\cH^{\otimes t}$ alone with $\Tr(\widetilde{E}\rho^{\otimes t})
+=\int_{U(r)}\bra{v}^{\otimes t}(I\otimes U^{\otimes t})^* E
+(I\otimes U^{\otimes t})\ket{v}^{\otimes t}\,dU$.
+\end{lemma}
+
+\begin{proof}
+Decompose $\cH^{\otimes t}=\bigoplus_\lambda H_\lambda\otimes[\lambda]$
+and $(\C^r)^{\otimes t}=\bigoplus_\lambda E_\lambda\otimes[\lambda]$
+under the finite symmetric group $S_t$ (the system multiplicities
+$H_\lambda$ may be infinite-dimensional, while each $E_\lambda$ is a
+finite-dimensional irreducible $U(r)$-module). Because $S_t$-irreducibles
+have real forms, the diagonally symmetric vector $\ket{v}^{\otimes t}$
+lies in the subspace spanned by the unique normalized maximally entangled
+permutation-factor vectors in matching blocks $\lambda=\lambda'$.
+Averaging $E$ over simultaneous $U(r)$-rotations on the reference removes
+all cross terms between inequivalent $E_\lambda$ and acts on each block
+as $B_\lambda\otimes I_{E_\lambda}$ with $0\preceq B_\lambda\preceq I$ on
+$H_\lambda$. Setting $\widetilde{E}=\bigoplus_\lambda B_\lambda\otimes
+I_{[\lambda]}$ on $\cH^{\otimes t}$ (and zero on diagrams with
+$E_\lambda=0$) yields a valid system-only effect with identical
+expectation on $\rho^{\otimes t}$ (cf.~\cite{TWZ,WW}).
+\end{proof}
+
+\subsection{Frame net, quantum OR, and spectral swap filter}\label{sec:fid-proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pos-fid}]
+\emph{Part~1 and rank-bounded Part~2.}
+Set $k=r^2$ for Part~1 (or the given $k$ for rank-bounded Part~2).
+Given copies of a common purification $\ket{v}$, fix a contraction
+$A\in\C^{k\times r}$ ($A^*A\preceq I$). Measuring the reference with the
+sub-POVM $\{A_i^*A_i\}_{i=1}^k$ (completed by a failure outcome) yields
+row outcome $i$ with probability $p_i=\|\sum_j A_{ij}\ket{v_j}\|^2$,
+leaving the normalized conditional pure system state
+$\ket{u_i}=p_i^{-1/2}\sum_j A_{ij}\ket{v_j}$. To estimate the objective
+$\sum_{i=1}^k p_i h(\ket{u_i})$ to within $\Delta/8$: estimate all $p_i$
+to accuracy $\delta=\Delta/(128k)$ via Hoeffding; drop rows estimated
+below $2\delta$ (losing at most $3k\delta$); on a fresh batch of
+$O((m+\ln(100k))/\delta)$ trials collect $m$ conditional copies of each
+retained row (with Chernoff failure $<1/40$); and on each retained row
+run the assumed pure-ray pilot on a uniform threshold grid of mesh
+$\Delta/64$ (amplified by majority voting so all promised grid decisions
+succeed with probability $\ge 39/40$, noting that unpromised grid tests
+cannot shift the largest accepted threshold by more than two mesh
+widths). Total estimation error is below $\Delta/8$ with polynomial copy
+budget.
+
+Because $|h(w)-h(z)|\le(\|w\|+\|z\|)\|w-z\|$, the objective in
+\eqref{eq:frame-id} is $2$-Lipschitz in operator norm on contractions
+$A$. Take a $\Delta/32$-net of the contraction ball in $\C^{k\times r}$
+of cardinality $L\le(1+64/\Delta)^{2kr}$. Amplify each net candidate's
+midpoint test to error $\le 1/(1000L)$ on a common copy budget (costing
+factor $O(\ln(2L))$), obtaining effects $B_1,\dots,B_L$. Form the
+quantum OR aggregation (cf.~\cite{HLM})
+\[
+  B\ =\ \sum_{i=1}^L B_i,
+  \qquad
+  A_{\mathrm{yes}}\ =\ B(B+I/10)^{-1}.
+\]
+By operator monotonicity of $x\mapsto x/(x+1/10)$ (via inverse order),
+$A_{\mathrm{yes}}\succeq B_i/(1+1/10)=(10/11)B_i$ for every $i$, even
+for noncommuting $B_i$, while $A_{\mathrm{yes}}\preceq 10B$. Thus
+$A_{\mathrm{yes}}$ accepts with probability $\ge (10/11)(1-1/(1000L))$
+on yes inputs and at most $1/100$ on no inputs. Removing the reference
+via Lemma~\ref{lem:pur-elim} proves Part~1 (and rank-bounded Part~2).
+
+\emph{Part~2 (arbitrary input rank, comparator cap $k$).}
+Put $s=(\Delta/64)^2/k$. For any cutoff $q\in[s,2s]$, let $P=1_{[q,1]}(\rho)$
+(closed retained interval), $\rho_0=P\rho P$, and $p=\Tr\rho_0$. For any
+rank-$\le k$ comparator $\sigma$, $\|(\sqrt{\rho}-\sqrt{\rho_0})\sqrt{\sigma}\|_2
+\le\sqrt{2s}$ gives
+\[
+  0\ \le\ \sqrt{F(\rho,\sigma)}-\|\sqrt{\rho_0}\sqrt{\sigma}\|_1
+   \ \le\ \sqrt{k}\|(\sqrt{\rho}-\sqrt{\rho_0})\sqrt{\sigma}\|_2
+   \ \le\ \sqrt{2ks},
+\]
+so $F_{K_k}(\rho)$ differs from $p\,F_{K_k}(\rho_0/p)$ by at most
+$2\sqrt{2ks}<\Delta/16$, while $\operatorname{rank}(\rho_0)\le 1/s$.
+With an ideal spectral filter outputting flagged copies of $\rho_0$,
+estimate $p$ to error $\Delta/32$ (returning $0$ if estimated below
+$\Delta/16$; otherwise $p\ge\Delta/32$) and run the rank-bounded tester
+above on normalized retained copies to estimate $F_{K_k}(\rho_0/p)$ to
+error $\Delta/8$ via a grid, requiring a fixed polynomial budget $B_0$ of
+filter trials with error $<1/10$ uniformly in $q$.
+
+To realize the filter from copies alone with no spectral-gap assumption,
+draw a single common cutoff $q$ uniformly from $[s,2s]$ for the whole
+batch and set $w=s^2/1000$. Since $\rho$ has at most $2/s$ eigenvalues
+above $s/2$, the probability that any eigenvalue falls within $w$ of $q$
+is at most $4w/s^2=1/250$. On each target copy plus $l$ fresh program
+copies, jointly measure the threshold projection at $q$ of the average
+swap observable
+\begin{equation}\label{eq:Jl-def}
+  J_l\ =\ \frac{1}{l}\sum_{j=1}^l \SWAP_{0j}.
+\end{equation}
+On a target eigenvector $\ket{u}$ with eigenvalue $x$, distinct ordered
+swaps contract to $\bra{u}\rho^2\ket{u}=x^2$ while equal swaps square to
+$I$, so $J_l$ has mean $x$ and variance $(1-x^2)/l$. On a good cutoff
+($|x-q|\ge w$), Chebyshev bounds the wrong-flag probability by
+$1/(lw^2)$. Coherently writing the spectral decision flag onto a
+purification of the $l$ program copies differs from appending the ideal
+flag to the unchanged state only on the wrong spectral subspace, with
+squared Euclidean norm twice the wrong-flag probability; dephasing flags
+and tracing out the program shows that the actual flagged state lies
+within trace distance $\sqrt{2/l}/w$ of the ideal flagged output. Taking
+$l=\ceil{20000 B_0^2/w^2}$ makes the $B_0$-trial tensor error at most
+$1/100$ conditionally on the common good cutoff, completing Part~2.
+\end{proof}
+
+\section{Full-range positive trace-distance regimes}\label{sec:pos-trace}
+
+We now prove Theorem~\ref{thm:pos-trace} using coherent vertical
+compression, local spectral filtering, and empirical comparator lists.
+
+\subsection{Coherent vertical compression}\label{sec:vertical}
+
+Let $\rho=VV^*$ with column map $V\colon\C^r\to\cH$ of a common
+purification $\ket{v}$, and let $P$ be a finite-rank orthogonal
+projection such that all candidate comparators are supported on $P\cH$.
+Split $V_1=PV$ and $V_2=(I-P)V$, and let $G=V_2^*V_2\in\C^{r\times r}$.
+By polar decomposition $V_2=U\sqrt{G}$ on $(I-P)\cH$, replacing $V$ by
+the \emph{vertical} concatenation
+\begin{equation}\label{eq:vert-comp}
+  V_{\mathrm{comp}}\ =\ V_1\oplus\sqrt{G}\ \colon\ \C^r\to P\cH\oplus\C^r
+\end{equation}
+preserves the exact nonzero spectrum of $\rho-\sigma$ (hence
+$D(\rho,\sigma)$ identically) for every comparator $\sigma$ supported on
+$P\cH$. Preserving the off-diagonal coherence block $V_1\sqrt{G}$ is
+essential: dephasing $P\cH$ from $(I-P)\cH$ strictly lowers the trace
+distance in general (verified in Section~\ref{sec:verify}).
+
+Given copies of $\ket{v}$, applying the two-outcome projection $\{P,I-P\}$
+on the system --- keeping the full state on success and tracing the system
+to keep only the reference on failure --- outputs the direct sum of the
+subnormalized pure projector $\ket{\mathrm{vec}(V_1)}\bra{\mathrm{vec}(V_1)}$
+and the failure reference marginal $G^{\mathsf{T}}$ in total dimension
+$r\operatorname{rank}(P)+r$. Standard tomography~\cite{ODonnellWright}
+estimates this block state to total trace error $e$ in
+$\operatorname{poly}(r,\operatorname{rank}(P),1/e)$ copies; fitting the
+nearest valid compressed datum at most doubles $e$. By the two-ray
+trace-norm identity, the success vectors match after a single global
+phase (which acts as a scalar unitary on $P\cH$ leaving all comparators
+invariant) within squared Euclidean distance $e$, while the
+Powers--St\o rmer inequality $\|A-B\|_2^2\le\|A^2-B^2\|_1$ for positive
+$A,B$ (diagonal entries of $A^2-B^2$ in an eigenbasis of $A-B$ equal
+$(A-B)_{ii}(A+B)_{ii}$) bounds $\|\sqrt{G}-\sqrt{\widehat G}\|_2^2\le e$.
+Thus the reconstructed compressed state matches $V_{\mathrm{comp}}V_{\mathrm{comp}}^*$
+within trace distance $\sqrt{2e}$.
+
+\subsection{Proof of Theorem~\ref{thm:pos-trace}}\label{sec:trace-proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pos-trace}]
+\emph{Part~1: rank-bounded $\SEP$ and fixed Schmidt number $\chi$.}
+Set $d_0=\Delta/100$, $s=d_0^2/r$, and $t=d_0^2 s/(8\chi)$. For cutoffs
+$q_A,q_B\in[t,2t]$, let $P_A=1_{[q_A,1]}(\rho_A)$, $P_B=1_{[q_B,1]}(\rho_B)$
+(closed intervals, each of rank at most $m=\ceil{1/t}$), and
+$P=P_A\otimes P_B$. Split $V_1=PV$ and $V_2=(I-P)V$. For any unit
+$z\in\C^r$, $Vzz^*V^*\preceq\rho$ dominates both marginals, so splitting
+$I-P=(I-P_A)\otimes I+P_A\otimes(I-P_B)$ bounds the largest Schmidt
+amplitude of $V_2 z$ by $2\sqrt{2t}$.
+
+In the analysis only, discard singular values of $V_2$ below $\sqrt{s}$,
+letting $L\subseteq P^\perp$ be the retained range and
+$V'=V_1+\Pi_L V_2$. Then $\|VV^*-V'V'^*\|_1\le 2\sqrt{rs}=2d_0$. Every
+unit vector in $L$ has the form $V_2 z$ with $\|z\|\le s^{-1/2}$, so
+every unit Schmidt-rank-$\chi$ ray has projection onto $L$ of norm at
+most $\sqrt{8\chi t/s}=d_0$. Setting $R=P+\Pi_L$ gives
+$\|R\sigma R-P\sigma P\|_1\le 2d_0$ for every $\sigma\in K$ (by convexity
+and closure). Writing $\Phi(\rho,\sigma)=\Tr(\rho-\sigma)_+$ (equal to
+$D(\rho,\sigma)$ for normalized states), restricting the optimizing
+effect to $R$ gives
+\[
+  \Phi(\rho,\sigma)
+  \ \ge\ \Phi(V'V'^*,P\sigma P)-4d_0
+  \ \ge\ \Phi(\rho,\sigma_P)-6d_0,
+\]
+where $\sigma_P=P\sigma P/\Tr(P\sigma P)\in K$ (picking any allowed state
+on $P$ if $\Tr(P\sigma P)=0$; if $P=0$, the first inequality directly
+gives $\Phi(\rho,\sigma)\ge 1-6d_0$). Since $P$ is local, compression
+preserves Schmidt number and any comparator term cap; padding both local
+subspaces to fixed dimension $m=\ceil{1/t}$ cannot improve the optimum
+(compressing back to $P$ leaves the auxiliary tail untouched).
+
+To implement the two local projections without knowing the local
+eigenbases, draw uniform cutoffs $q_A,q_B\in[t,2t]$ once per batch and
+apply the coherent swap filter of Section~\ref{sec:fid-proof} (with
+$w=t^2/1000$ and independent program batches) separately to Alice's and
+Bob's marginals, keeping the logical AND of the two flags (entangled
+inputs expand in the local eigenbasis with orthogonal opposing Schmidt
+vectors, so squared flag errors add with Schmidt weights; inserting one
+ideal filter at a time preserves the other marginal when all branches are
+kept). For each classical success pattern, the retained local supports
+have dimension at most $m$. Averaging the conceptual tomography effect
+of Section~\ref{sec:vertical} on $\C^m\otimes\C^m$ over simultaneous
+local unitaries $U(m)\times U(m)$ on the success slots renders it a
+block-diagonal effect on the slot-permutation isotypic components
+(acting as identity on unitary multiplicities, cf.~\cite[Theorem~1.1]{LoweTan}
+in finite dimension), which embeds canonically into the original
+separable space $\cH_A\otimes\cH_B$ by setting absent Young diagrams to
+zero! Finally, Lemma~\ref{lem:pur-elim} removes the purification
+reference. Setting $e\le d_0^2$ and tomography failure $\le 1/20$ leaves
+ample slack inside $\Delta/2$, proving the rank-bounded bound of Part~1.
+
+\emph{Part~2: rank-bounded $\STAB$ and $\FG$.}
+Since $\operatorname{rank}(\rho)\le r$, the positive spectral subspace of
+$\rho-\sigma$ has dimension at most $r$, so $|\Phi(\rho,\sigma_1)-
+\Phi(\rho,\sigma_2)|\le\sqrt{r}\|\sigma_1-\sigma_2\|_2$. Sampling an
+empirical average of $m=\ceil{4096 r/\Delta^2}$ pure rays from any
+convex decomposition of $\sigma\in K$ incurs expected squared
+Hilbert--Schmidt error at most $1/m$, so there exists an $m$-term
+empirical average within $\Delta/64$ in score; rounding each ray to a
+trace-distance $\Delta/64$-net $\mathcal{N}$ (of log size $O(n^2)$ for
+$\STAB$ and $O(n^2\ln(n/\Delta))$ for $\FG$) loses at most another
+$\Delta/64$. For each net-list candidate (a list of $m$ rays, at most
+$|\mathcal{N}|^m$ candidates; under a term cap $k$, restrict to lists
+with at most $k$ distinct rays), its support $P$ is \emph{known} of rank
+at most $m$. Estimate its trace distance to within $\Delta/8$ via
+Section~\ref{sec:vertical}, aggregate the midpoint tests by the quantum
+OR operator $B(B+I/10)^{-1}$ of Section~\ref{sec:fid-proof} (paying
+factor $O(1+m\ln|\mathcal{N}|)=\operatorname{poly}(n,r,1/\Delta)$), and
+remove the reference via Lemma~\ref{lem:pur-elim}.
+
+\emph{Arbitrary-rank inputs with comparator term cap $k$.}
+Apply the global swap spectral filter of Section~\ref{sec:fid-proof} to
+$\rho$ with uniform cutoff $q\in[s',2s']$ where $s'=\Delta/(128k)$,
+obtaining $\rho_0=1_{[q,1]}(\rho)\rho$ of trace $p$ and rank at most
+$1/s'$. Replacing failure outputs by a known orthogonal flag state
+$\ket{\perp}\bra{\perp}$ (realized in the bipartite case as a product of
+two new orthogonal local flags $\ket{\perp_A}\otimes\ket{\perp_B}$)
+produces the flagged state
+$\rho_{\mathrm{flag}}=\rho_0\oplus(1-p)\ket{\perp}\bra{\perp}$ of rank
+at most $\ceil{1/s'}+1$. For every rank-$\le k$ comparator $\sigma$
+(supported on the original space, orthogonal to $\ket{\perp}$), the
+positive spectral projector of $\sigma-\rho_0$ has rank at most $k$,
+giving
+\[
+  0\ \le\ D(\rho_{\mathrm{flag}},\sigma) - D(\rho,\sigma)
+   \ =\ \Tr(\sigma-\rho_0)_+ - \Tr(\sigma-\rho)_+
+   \ \le\ 2ks'\ =\ \frac{\Delta}{64}.
+\]
+Running the rank-bounded testers above on $\rho_{\mathrm{flag}}$ (in the
+bipartite case, restricting local cutoff projections to the original
+subspaces and bypassing the singular-value truncation on the known
+product flag, which is orthogonal to every comparator and is adjoined to
+$R$ as part of the auxiliary tail) with threshold slack $2ks'$ proves
+both term-capped trace-distance claims.
+\end{proof}
+
+\section{Exact finite-instance verification}\label{sec:verify}
+
+The companion script \texttt{verify\_certificates.py} implements
+self-contained exact finite controls using only the Python standard
+library over $\Q$ and outward-rounded rational intervals (zero
+floating-point arithmetic, enforced by an AST literal whitelist).
+Running \texttt{python -B verify\_certificates.py} exits~$0$ after
+completing all assertions before printing any summary;
+\texttt{python -O verify\_certificates.py} exits~$1$;
+\texttt{python -B verify\_certificates.py --mutate} perturbs the angular
+extrapolation weights while preserving total mass and triggers an exact
+mathematical assertion failure on the degree-$2$ cone moment with
+exit~$1$; and unknown arguments exit~$2$. The verified controls cover:
+\begin{itemize}
+  \item \emph{Positive-cone moment matching and reserve thinning:}
+        Exact rational signed-measure constructions in the real qubit
+        stabilizer diamond $|x|+|z|\le t$ for degrees $h=2,3,4$ against
+        four magic rays $(\pm 3/5,\pm 4/5)$, verifying weighted mass
+        $\le 1/1000$, exact matching of every mixed monomial through
+        degree $h$, first mismatch at degree $h+1$, padded $3$D centered
+        Hilbert--Schmidt kernel vanishing through $h$, and exact
+        binomial thinning identity for Lemma~\ref{lem:reserve}.
+  \item \emph{Integral PGM, count channel, and weighted swap:}
+        Hypergeometric uniform-to-uniform count thinning for
+        $T=1,\dots,14$; a noncommuting $2$-ray integral PGM at
+        $T\in\{1,2,4\}$ with state-dependent labels and a singular effect
+        block, verifying symmetry, tangent inequalities, posterior data
+        processing, count increments, and~\eqref{eq:pgm-kl} via
+        $2^{-96}$-scale outward rational enclosures; and a $4$-ray prior
+        plus noncommuting $\rho,\sigma$ across four metrics verifying the
+        risk identity~\eqref{eq:risk-step} and exact overlapping-pair
+        covariance~\eqref{eq:wswap-var}.
+  \item \emph{Coarse-sampling channels and orbit moments:}
+        Truncated sphere Beta integrals for $h=2,\dots,24$ verifying
+        $1/\sqrt{h}<\theta<2/\sqrt{h}$; full entrywise verification of
+        $2\times 3$ Schmidt smoothing and $\cC^{-1}$ inversion; exact
+        noncommuting Clifford-algebra spin twirls in $n=2,3$ modes
+        certifying diagonalization, signed inverse branches, truncated
+        alternating residuals, and coefficientwise $4P'$ domination;
+        complete Lagrangian enumeration for $n=1,2,3$ qubits; exact
+        equality of the Beta product, tail product, and inverse half-spin
+        Weyl dimension for $n=2,\dots,13$ and $p=1,\dots,16$; and
+        Majorana character orthogonality for $n=1,2,3$.
+  \item \emph{Swap filter, frames, Bargmann derivatives, and coherent
+        compression:} Direct permutation verification of mean $x$ and
+        variance $(1-x^2)/l$ of $J_l$ for $l=1,\dots,5$; a tight frame
+        attaining hull fidelity $1$ on a mixed state; $23$ Bargmann
+        coefficient recurrences plus norm bounds for $C_N,C_N^2$ and the
+        $\ket{N-1}$ counterexample to dropping the left projection $P_N$;
+        and invariance of the spectrum under tail isometries together with
+        a strict counterexample to dephasing in Section~\ref{sec:vertical}.
+\end{itemize}
+
+\begin{thebibliography}{30}
+\raggedright
+
+\bibitem{Arulandu}
+A.~Arulandu, M.~Fanizza, A.~Mele, and F.~Leditzky,
+\emph{Agnostic learning of bosonic Gaussian states},
+\arxiv{2610.06810} (2026).
+
+\bibitem{BadescuThesis}
+C.~B\u{a}descu,
+\emph{Quantum State Certification},
+PhD thesis, Carnegie Mellon University, CMU-CS-25-148, 2025.
+
+\bibitem{BadescuODonnell}
+C.~B\u{a}descu and R.~O'Donnell,
+\emph{Improved quantum data analysis},
+in Proc.\ 53rd ACM STOC (2021), 1398--1411,
+\arxiv{1905.01542}.
+
+\bibitem{BOW}
+C.~B\u{a}descu, R.~O'Donnell, and J.~Wright,
+\emph{Quantum state certification},
+in Proc.\ 51st ACM STOC (2019), 503--514,
+\arxiv{1708.06002}.
+
+\bibitem{Bansal}
+A.~Bansal, S.~Grewal, V.~Iyer, W.~Kretschmer, and D.~Liang,
+\emph{Pseudorandom density matrices},
+\arxiv{2407.11607} (2024).
+
+\bibitem{BHN}
+N.~Bao, J.~Helsen, and Q.~T.~Nguyen,
+\emph{Testing product-state overlap and multipartite entanglement},
+\arxiv{2610.01979} (2026).
+
+\bibitem{BernasconiMalavolta}
+A.~Bernasconi and G.~Malavolta,
+\emph{Dimension reduction and testing separability in Frobenius norm},
+\arxiv{2610.03637} (2026).
+
+\bibitem{Bittel}
+L.~Bittel, A.~A.~Mele, J.~Eisert, and L.~Leone,
+\emph{Optimal trace-distance bounds for free-fermionic states: testing and improved tomography},
+\arxiv{2409.17953} (2024).
+
+\bibitem{Briet}
+J.~Bri\"et, F.~Escudero Guti\'errez, and M.~R.~Junge,
+\emph{Testing fermionic Gaussianity},
+\arxiv{2610.06794} (2026).
+
+\bibitem{CVdPC}
+A.~Cedillo Vayson de Pradenne and J.~Cotler,
+\emph{Agnostic learning of tensor network states},
+\arxiv{2609.30148} (2026).
+
+\bibitem{CGW}
+S.~Chen, W.~Gao, and Q.~Wang,
+\emph{Optimal sample complexity for estimating trace distance between quantum states},
+\arxiv{2611.32530} (2026).
+
+\bibitem{DPZ}
+Y.~Dai, M.~G.~A.~Paris, and Y.~Zhang,
+\emph{Multicopy witnesses for the bosonic Gaussian convex hull},
+\arxiv{2608.03755} (2026).
+
+\bibitem{FOCS24Open}
+FOCS~2024 Workshop on Learning Quantum States and Processes,
+\emph{Open Questions},
+\href{https://jerryzli.github.io/focs2024-slides/open_questions.pdf}{focs2024-slides/open\_questions.pdf} (2024), p.~4.
+
+\bibitem{Girardi}
+F.~Girardi, A.~A.~Mele, and L.~Lami,
+\emph{Is it Gaussian? Testing bosonic Gaussianity},
+\arxiv{2510.07305} (2025).
+
+\bibitem{GPSTW}
+S.~Grewal, A.~Pelecanos, S.~Spilecki, E.~Tang, and J.~Wright,
+\emph{Optimal classical shadows via integral pretty-good measurements},
+\arxiv{2610.06781} (2026).
+
+\bibitem{GNW}
+D.~Gross, S.~Nezami, and M.~Walter,
+\emph{Schur--Weyl duality for the Clifford group with applications: property testing, a robust Hudson theorem, and de Finetti representations},
+Comm.\ Math.\ Phys.\ \textbf{385} (2021), 1325--1393,
+\arxiv{1712.08628}.
+
+\bibitem{HLM}
+A.~W.~Harrow, C.~Y.-Y.~Lin, and A.~Montanaro,
+\emph{Sequential measurements, disturbance and property testing},
+in Proc.\ 28th ACM--SIAM SODA (2017), 1598--1611,
+\arxiv{1607.03236}.
+
+\bibitem{HaugTarabunga}
+T.~Haug and P.~S.~Tarabunga,
+\emph{Efficient witnessing and testing for magic in mixed quantum states},
+\arxiv{2504.18098} (2025).
+
+\bibitem{IyerGauss}
+V.~Iyer, D.~Liang, and A.~A.~Mele,
+\emph{Testing pure fermionic Gaussian states},
+\arxiv{2609.39113} (2026).
+
+\bibitem{LEO}
+L.~Leone, J.~Eisert, and S.~F.~E.~Oliviero,
+\emph{Computational hardness of magic detection in mixed states},
+\arxiv{2602.22330} (2026).
+
+\bibitem{LiuLiu}
+Y.~Liu and Z.-W.~Liu,
+\emph{Geometry of the stabilizer polytope and single-copy magic witnesses},
+\arxiv{2609.03944} (2026).
+
+\bibitem{LoweTan}
+A.~Lowe and E.~Y.-Z.~Tan,
+\emph{Twirling unknown isometric embeddings},
+\arxiv{2606.23592} (2026).
+
+\bibitem{LyuBu}
+X.~Lyu and K.~Bu,
+\emph{Fermionic Gaussian testing and non-Gaussian measures via convolution},
+\arxiv{2411.18517} (2024).
+
+\bibitem{ODonnellWright}
+R.~O'Donnell and J.~Wright,
+\emph{Efficient quantum tomography},
+in Proc.\ 48th ACM STOC (2016), 899--912,
+\arxiv{1508.01907}.
+
+\bibitem{OQP_E30}
+Open Quantum Problems,
+\emph{Problem~E30: Sample complexity of testing separability},
+\href{https://openquantumproblems.com/p/E30}{openquantumproblems.com/p/E30}.
+
+\bibitem{SoleimanifarWright}
+M.~Soleimanifar and J.~Wright,
+\emph{Testing matrix product states},
+in Proc.\ 33rd ACM--SIAM SODA (2022), 1679--1701,
+\arxiv{2201.01824}.
+
+\bibitem{SKB}
+A.~Streltsov, H.~Kampermann, and D.~Bru\ss,
+\emph{Linking a distance measure of entanglement to its convex roof},
+New J.\ Phys.\ \textbf{12} (2010), 123004,
+\arxiv{1006.3077}.
+
+\bibitem{TWZ}
+E.~Tang, J.~Wright, and M.~Zhandry,
+\emph{Random purification of mixed quantum states},
+\arxiv{2510.07622} (2025).
+
+\bibitem{Tarabunga}
+P.~S.~Tarabunga,
+\emph{Nonstabilizerness and fermionic Gaussianity of mixed states},
+\arxiv{2606.05066} (2026).
+
+\bibitem{WW}
+M.~Walter and F.~Witteveen,
+\emph{Random purifications via Schur--Weyl duality},
+\arxiv{2512.15690} (2025).
+
+\bibitem{Wang}
+Q.~Wang,
+\emph{Sample-optimal quantum closeness testing},
+\arxiv{2608.02600} (2026).
+
+\bibitem{YaghubiRad}
+A.~Yaghubi Rad, A.~A.~Mele, and L.~Lami,
+\emph{Testing pure bosonic and fermionic Gaussian states},
+\arxiv{2609.40270} (2026).
+
+\end{thebibliography}
+\end{document}
