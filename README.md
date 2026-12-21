@@ -2,6 +2,8 @@
 
 **Author:** Shiwei Chen (Nanjing Tech University, Nanjing 211816, China; ORCID [0009-0001-2523-700X](https://orcid.org/0009-0001-2523-700X))
 
+[Manuscript PDF](main.pdf) | [Lean 4 certificate](lean/LEAN_SCOPE.md) | [Citation](CITATION.cff) | [Zenodo DOI 10.5281/zenodo.25482714](https://doi.org/10.5281/zenodo.25482714)
+
 ## Overview
 
 This repository contains the complete LaTeX manuscript, compiled PDF, exact rational verification suite, and scoped Lean 4.34.1 formalization certificate determining the fixed-gap endpoint sample complexity and near-tomographic interior sample complexity of testing membership in the closed convex hulls of separable (and bounded-Schmidt-number), stabilizer, fermionic Gaussian, and bosonic Gaussian quantum states under arbitrary joint measurements.
